@@ -1,0 +1,34 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ee;color:#173e3e;font:17px/1.4 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:28px 20px 50px}
+header{position:relative;isolation:isolate;background:#f6efda;padding:24px 22px 85px;overflow:hidden;border-radius:22px}
+svg{position:absolute;bottom:0;left:0;width:100%;z-index:-1}
+h1{font:600 clamp(35px,8vw,48px)/1.12 Georgia,serif;letter-spacing:-1.4px;margin:8px 0}
+.place{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
+input,button{font:inherit;color:inherit;min-height:44px;border:none;border-radius:12px}
+button{cursor:pointer;background:transparent;font-size:15px;font-weight:600;padding:6px 10px}
+button:disabled{opacity:.55}
+input{min-width:0;width:100%;border:1px solid #abbcb3;background:white;padding:12px 14px}
+:focus-visible{outline:3px solid #c88511;outline-offset:2px}
+.primary{background:#14534c;color:white;padding:10px 19px;white-space:nowrap}
+#add,.bar,.row{display:flex;gap:9px;align-items:center;justify-content:space-between}
+h2{font-size:20px;margin:10px 0}h2 span{font-size:15px;color:#56706b;margin-left:5px}
+section{margin-top:22px}
+.row{border-top:1px solid #c8d3ca;min-height:60px;padding:5px 0}
+.row label{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:48px;overflow-wrap:anywhere;cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:#176458;margin:0}
+#done label{text-decoration:line-through;color:#60756d}
+#clear,#done button{color:#953f30}
+p,footer{font-size:14px;color:#506862}
+#message{min-height:20px;margin:10px 0}#message.error{color:#913c21;font-size:16px}
+footer{margin-top:34px;border-top:1px solid #bccbc2;padding-top:14px}
+dialog{width:min(92vw,440px);border:0;border-radius:15px;color:inherit;padding:22px}
+dialog::backdrop{background:#092d3188}dialog input{margin:12px 0}
+
+details{margin-top:26px;border-block:1px solid #b8c8be;padding:14px 0}
+summary{cursor:pointer;color:#185349;font-weight:650;min-height:36px;line-height:36px}
+ol{padding-left:24px;font-size:16px}li{margin-bottom:10px}
+footer{border:0;margin:6px 0 20px}
+header{padding-bottom:clamp(64px,15vw,92px)}
+h1{font-size:clamp(30px,8.3vw,44px)}
+@media(display-mode:standalone){#install{display:none}}

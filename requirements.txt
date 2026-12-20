@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+httpx
+Jinja2
+Pillow
+playwright
+astral
+qrcode
+pydantic>=2

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shopping List and Reminders</title>
+<meta name="theme-color" content="#f8f6ee"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guest List">
+<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/list.css"><script defer src="/list.js"></script></head>
+<body><main>
+<header><div class="place">Guest suite</div>
+<h1>Shopping List<br>and Reminders</h1>
+<svg viewBox="0 0 600 116" aria-hidden="true"><circle cx="458" cy="53" r="43" fill="#eab44b"/>
+<path d="M0 80Q65 25 177 64L230 55L385 86L512 67L600 30V116H0Z" fill="#92b7ab"/>
+<path d="M0 82H600V116H0Z" fill="#467a7d"/><path d="M410 85H510L432 90L490 94L374 98L478 100L420 109" fill="#fff6d7"/>
+<path d="M600 63L543 77L496 99L600 95ZM0 60Q100 69 151 89L280 111L319 116H0Z" fill="#153e3c"/>
+<path d="M315 32q13 -6 19 4q9 -12 20 -7q-13 0 -19 12q-12 -10 -20 -9M358 15q9 -5 15 3q6 -9 16 -6q-11 1 -16 10Z" fill="#173c3b"/></svg></header>
+<p id="message" role="status">Opening your list…</p>
+<div id="content" hidden>
+<form id="add"><input id="item" required maxlength="100" autocomplete="off" aria-label="New item" placeholder="Add an item or reminder"><button class="primary">+ Add</button></form>
+<section><h2>On the list <span id="count"></span></h2><div id="todo"></div><p id="empty">No open items or reminders.</p></section>
+<section id="completed" hidden><div class="bar"><h2>Checked <span id="doneCount"></span></h2><button id="clear">Clear checked</button></div><div id="done"></div><p>Uncheck an item to put it back on the list.</p></section>
+<details id="install" hidden>
+<summary>Add to iPhone Home Screen</summary>
+<ol><li>Open this list in Safari and tap <b>Share</b>. You may need to open the page menu first.</li>
+<li>Choose <b>Add to Home Screen</b>. If missing, tap <b>Edit Actions</b>.</li>
+<li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li></ol>
+<p>Tap Guest List to return during your stay. Internet access is required. If your device asks again, scan the guest display code in Safari.</p>
+</details>
+<footer>Shared with everyone using this stay’s link. Open items appear on the guest suite display.</footer></div>
+<dialog><form id="rename"><label for="newName">Edit item</label><input id="newName" required maxlength="100"><div class="bar"><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div></form></dialog>
+</main></body></html>

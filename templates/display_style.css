@@ -1,0 +1,35 @@
+{% set t = typeface %}
+{% for family,url in t.fonts.items() %}
+@font-face{font-family:"{{family}}";src:url("{{url}}") format("truetype");font-weight:400 800;font-display:block}
+{% endfor %}
+/* Full-bleed scene with a brighter area behind the date and forecast. */
+main {
+ --rule:#637574;
+ --ink:#102d31;
+ --anchor:74%;
+ --wash:24%;
+ --glow:64% 20%;
+ position:relative;
+ isolation:isolate;
+ background:white;
+}
+main>.scene,main::before{position:absolute;inset:0;width:100%;height:100%}
+main>.scene{object-fit:cover;object-position:var(--anchor) center;z-index:-2}
+main::before{
+ content:"";
+ z-index:-1;
+ background:
+ radial-gradient(ellipse var(--glow) at 10% 7%,#fff,rgba(255,255,255,.84) 44%,transparent),
+ linear-gradient(#fff0,#ffffff18 7%,rgba(255,255,255,{{[0.985,t.fade/73]|min}}) var(--wash),
+ rgba(255,255,255,{{[0.985,t.fade/73]|min}}) 70%,rgba(255,255,255,{{t.fade/82 if t.fade<82 else 0.98}}) 91%,#fff2);
+}
+@media (orientation:landscape) {
+ main {--anchor:center;--wash:36%;--glow:58% 48%}
+}
+main svg [fill="white"]{fill:none}
+main svg [fill="yellow"]{fill:#edba3c}
+main svg [stroke="black"]{stroke:#143640}
+main svg [stroke="blue"]{stroke:#386394}
+main,main * {font-family:"{{t.body}}",sans-serif!important;font-weight:{{t.body_weight}}!important;font-style:normal!important}
+main,main * {text-shadow:{% if t.halo %}{% for blur in [3,7,11] %}0 0 {{blur*t.halo/100}}px rgba(255,255,255,{{[1,t.halo/100]|min}}),{% endfor %}1px 1px 2px var(--halo),-1px -1px 2px var(--halo){% else %}none{% endif %}}
+main{--halo:rgba(255,255,255,{{[1,t.halo/100]|min}})}

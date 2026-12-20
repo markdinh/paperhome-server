@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaperHome Settings</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f5f2;
+  color: #202822;
+  font: 15px system-ui, sans-serif;
+}
+header {
+  background: #194b35;
+  color: white;
+  padding: 25px 32px;
+}
+header h1 { margin: 0; font-size: 27px; }
+header p { margin: 5px 0 0; opacity: .8; }
+main { max-width: 1000px; margin: auto; padding: 24px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+nav button { background: white; color: #333; }
+nav button.active { background: #194b35; color: white; }
+.card {
+  background: white;
+  padding: 25px;
+  border: 1px solid #dce1db;
+  border-radius: 13px;
+  margin-bottom: 20px;
+}
+h2 { margin-top: 0; font-size: 21px; }
+h3 { font-size: 17px; }
+label { display: block; font-weight: 600; margin: 18px 0 7px; }
+input:not([type=checkbox]), select {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #bdc6be;
+  border-radius: 7px;
+  background: white;
+}
+button, .button {
+  border: 1px solid #c6d0c7;
+  border-radius: 7px;
+  background: #194b35;
+  color: white;
+  padding: 11px 17px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+button:disabled { opacity: .5; cursor: wait; }
+.muted { color: #68766b; font-size: 14px; }
+.status {
+  padding: 12px;
+  margin-top: 18px;
+  border-radius: 7px;
+  background: #eef3ee;
+  overflow-wrap: anywhere;
+}
+.error { background: #fce7e7; color: #9c1818; }
+.check-row { padding: 9px 0; border-bottom: 1px solid #eee; }
+.check-row label { display: inline; margin-left: 8px; font-weight: 400; }
+section[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PaperHome</h1>
+  <p>Household e-paper dashboard &middot; v__VERSION__</p>
+</header>
+<main>
+<nav id="tabs"><a class="button" href="/settings/monitor">Display Monitor</a></nav>
+
+<section id="homeassistant">
+<div class="card">
+  <h2>Data synchronization</h2>
+  <p class="muted" id="sync_status">
+    Checking synchronization status...
+  </p>
+  <div class="actions">
+    <button id="sync_button" onclick="syncNow()">
+      Sync and Render Now
+    </button>
+    <a class="button" href="/" target="_blank"
+       rel="noopener">Preview dashboard</a>
+  </div>
+  <pre id="sync_output" class="status"
+       style="white-space:pre-wrap"></pre>
+</div>
+
+  <div class="card">
+    <h2>Home Assistant</h2>
+    <p class="muted">Connect your household data gateway.</p>
+
+    <label for="ha_url">Home Assistant URL</label>
+    <input id="ha_url" placeholder="http://homeassistant.local:8123">
+
+    <label for="ha_token">Long-lived access token</label>
+    <input id="ha_token" type="password" autocomplete="off"
+           placeholder="Paste access token">
+
+    <p id="token_status" class="muted"></p>
+
+    <div class="actions">
+      <button id="test" onclick="testConnection()">Test connection</button>
+    </div>
+
+    <div id="status" class="status">Not tested</div>
+  </div>
+
+  <div class="card" id="entity_card" hidden>
+    <h2>Data sources</h2>
+
+    <label for="weather">Weather entity</label>
+    <select id="weather"></select>
+
+    <h3>Grocery lists</h3>
+    <p class="muted">
+      Select the Home Assistant to-do lists you want displayed.
+    </p>
+    <div id="groceries"></div>
+
+    <div class="actions">
+      <button id="save" onclick="saveConnection()">Save settings</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="calendars" hidden>
+
+  <div class="card">
+    <h2>Google Calendar</h2>
+    <p class="muted">
+      Read-only access to your household calendars.
+    </p>
+
+    <label>Import OAuth client JSON</label>
+    <input id="google_json" type="file"
+           accept=".json,application/json">
+
+    <label>Client ID</label>
+    <input id="google_client_id"
+           placeholder="...apps.googleusercontent.com">
+
+    <label>Client secret</label>
+    <input id="google_client_secret" type="password"
+           autocomplete="off">
+
+    <p id="google_secret_status" class="muted"></p>
+
+    <label>Authorized redirect URI</label>
+    <input readonly id="google_redirect"
+           value="http://localhost:18080/settings/google/callback">
+
+    <div class="actions">
+      <button onclick="saveGoogleCredentials()">
+        Save credentials
+      </button>
+    </div>
+
+    <p id="google_status" class="status">
+      Not configured
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Connected Google accounts</h2>
+    <div id="google_accounts"></div>
+
+    <div class="actions">
+      <button onclick="connectGoogle()">
+        Connect Google account
+      </button>
+      <button onclick="discoverGoogle()">
+        Discover calendars
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Calendars to display</h2>
+    <div id="google_calendars"></div>
+
+    <h3>Coming Up preferences</h3>
+
+    <label>Look ahead</label>
+    <select id="calendar_lookahead">
+      <option value="7">7 days</option>
+      <option value="14">14 days</option>
+      <option value="30">30 days</option>
+      <option value="60">60 days</option>
+    </select>
+
+    <label>Maximum upcoming events</label>
+    <select id="calendar_max_events">
+      <option>4</option>
+      <option>6</option>
+      <option>8</option>
+      <option>10</option>
+      <option>12</option>
+    </select>
+
+    <div class="check-row">
+      <input type="checkbox" id="calendar_recurring" checked>
+      <label for="calendar_recurring">
+        Show only the next occurrence of recurring events
+      </label>
+    </div>
+
+    <div class="actions">
+      <button onclick="saveCalendarSelection()">
+        Save calendar preferences
+      </button>
+    </div>
+  </div>
+
+
+<div class="card">
+  <h2>Monthly calendar preferences</h2>
+
+  <div class="check-row">
+    <input type="checkbox" id="compact_recurring" checked>
+    <label for="compact_recurring">
+      Compact recurring event indicators
+    </label>
+  </div>
+
+  <label>Private appointments</label>
+  <select id="private_mode">
+    <option value="busy">Show as Busy</option>
+    <option value="hide">Hide private appointments</option>
+  </select>
+
+  <label>Maximum appointment titles per day</label>
+  <select id="cell_titles">
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+  </select>
+
+  <p class="muted">
+    The renderer may reduce this number to fit all weeks.
+  </p>
+
+  <h3>Excluded recurring series</h3>
+  <p class="muted">
+    Selected series are hidden from PaperHome only.
+  </p>
+
+  <div id="excluded_series"></div>
+
+  <div class="actions">
+    <button onclick="saveDisplayPreferences()">
+      Save display preferences
+    </button>
+  </div>
+
+  <p id="display_preferences_status" class="status"></p>
+</div>
+</section>
+
+
+<section id="appearance" hidden>
+<div class="card">
+<h2>Appearance &amp; themes</h2><a href="#typography">Jump to typography</a><p class="muted">Choose a theme family independently of the weather scene. Only installed themes can rotate.</p>
+<p id="ap_active" class="status">Loading...</p><div id="ap_themes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px"></div>
+<label for="ap_fixed">Fixed theme</label><select id="ap_fixed"></select>
+<label for="ap_mode">Theme selection</label><select id="ap_mode"><option value="rotate">Rotate selected themes</option><option value="fixed">Fixed theme</option></select>
+<label for="ap_interval">Rotation frequency</label><select id="ap_interval"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+<label for="ap_order">Rotation order</label><select id="ap_order"><option value="sequential">In order</option><option value="shuffle">Shuffled cycle (no consecutive repeats)</option></select>
+<label for="ap_weekday">Weekly rotation day</label><select id="ap_weekday"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select>
+<h3>Weather and nighttime artwork</h3>
+<label for="ap_scene">Scene selection</label><select id="ap_scene"><option value="weather_time">Match weather and time of day</option><option value="weather">Match weather only</option><option value="fixed">Fixed scene</option><option value="random">Random scene (stable for the day)</option></select>
+<label for="ap_fixed_scene">Fixed scene</label><select id="ap_fixed_scene"><option value="sunny">Sunny</option><option value="foggy">Foggy / cloudy</option><option value="rainy">Rainy</option><option value="night">Night</option></select>
+<label for="ap_daylight">Daylight determination</label>
+<select id="ap_daylight"><option value="automatic">Automatic — Local sunrise and sunset</option><option value="manual">Manual — Custom night hours</option></select>
+<p class="muted" id="ap_sun"></p>
+<div id="ap_hours" hidden>
+<label for="ap_night_start">Night starts (local time)</label><input type="time" id="ap_night_start">
+<label for="ap_night_end">Night ends (local time)</label><input type="time" id="ap_night_end">
+</div>
+<p class="muted">Rain and storms take precedence over nighttime scenes. If a theme has no nighttime scene, its cloudy scene is used. Themes and scenes change only when an image is rendered.</p>
+<h3>Layout</h3><label for="ap_prominence">Decorative artwork prominence</label><select id="ap_prominence"><option value="minimal">Minimal</option><option value="balanced">Balanced</option><option value="prominent">Prominent</option></select>
+<div class="check-row"><input type="checkbox" id="ap_adaptive"><label for="ap_adaptive">Adapt grocery artwork and columns to content (overflow protection always on)</label></div>
+<div class="actions"><button id="ap_save">Save appearance</button><a class="button" href="/" target="_blank" rel="noopener">View dashboard</a></div>
+<p id="ap_status" class="status">Save preferences, then use Sync and Render Now in Home Assistant.</p></div>
+<div class="card" id="typography">
+ <h2>Typography</h2>
+ <p class="muted">All four displays share fonts, fade and halo settings. Guest contacts use Shopping size, and news uses Coming Up size. Larger text may show fewer events and shopping items.</p>
+ <div id="typeControls"></div>
+ <div id="typeSample" aria-label="Sample text">
+  <strong>Coming Up</strong><span>Today · 11:30 AM</span><span>Dentist appointment</span><span>14 &nbsp; Grocery pickup</span>
+ </div>
+ <div class="actions">
+  <button id="typeSave" disabled>Save and render</button>
+  <button id="typeReset" disabled>Reset to defaults</button>
+  <a href="/display/1.png" target="_blank" rel="noopener">Home portrait</a>
+  <a href="/display/2.png" target="_blank" rel="noopener">Home landscape</a>
+  <a href="/display/3.png" target="_blank" rel="noopener">Guest landscape</a>
+  <a href="/display/4.png" target="_blank" rel="noopener">Guest portrait</a>
+ </div>
+ <p class="muted">Reset to defaults immediately saves the recommended fonts, weights, sizes, background fade and white halo for all four displays. Your theme and other settings stay the same.</p>
+ <p class="status" id="typeStatus" role="status">Loading typography…</p>
+</div>
+<style>
+#typeControls .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr);gap:16px}
+#typeControls .ranges{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
+#typeControls input[type=range]{padding:0;accent-color:#194b35;display:block;margin-top:12px}
+#typeControls output{float:right;font-weight:400;font-variant-numeric:tabular-nums}
+#typeSample{margin-top:24px;padding:20px;border-radius:10px;overflow-wrap:anywhere;background-size:cover;background-position:65% 36%;color:#102b30}
+#typeSample>*{display:block;line-height:1.2}
+#typeSample span:last-child{margin-top:14px;border-top:1px solid;padding-top:8px}
+#typeReset{background:white;color:#194b35}
+</style>
+<div class="card"><h2>Import theme</h2><p class="muted">Import a PaperHome theme ZIP with a manifest and PNG artwork. No scripts or arbitrary CSS accepted. To update an installed theme, use Update ZIP on its card. The ZIP must have the same theme ID. Maximum ZIP size: 32 MiB.</p><input type="file" id="ap_zip" accept=".zip,application/zip"><div class="actions"><button id="ap_import">Import ZIP</button></div><p id="ap_import_status" class="status">New themes will appear in your library. Select them for rotation and save.</p></div>
+<div class="card"><h2>Theme library</h2><p class="muted">Uncheck Include in rotation and save appearance to keep a theme without rotating it. Update and Delete archive previous files; the final installed theme cannot be deleted. Save pending appearance changes before managing themes.</p></div>
+</section>
+
+
+<section id="guest" hidden>
+<div class="card"><h2>Nearby dining</h2>
+<p>Only enter public restaurant information. The dining guide is optional and configured locally.</p>
+<div id="favorites"></div><div class="actions"><button type="button" id="newPlace">Add a restaurant</button>
+<button type="button" id="savePlaces" disabled>Save dining guide</button></div><p id="diningMessage" role="status"></p></div>
+ <form id="stay" class="card">
+  <h2>Guest suite</h2>
+  <p>Show a personal welcome from arrival through departure, including both dates in local time. Clear all three fields to hide the welcome year-round.</p>
+  <label>Guest name<input name="name" maxlength="32" placeholder="Alex &amp; Jamie"></label>
+  <label>Arrival<input name="arrival" type="date"></label>
+  <label>Departure<input name="departure" type="date"></label>
+  <label>Artwork<select name="artwork"><option value="home">Match display 1</option><option value="coast">Separate coastal illustration</option></select></label>
+  <p class="muted">Match display 1 uses the same full-screen theme and weather scene. Typography, fade and halo always follow Appearance.</p>
+  <div id="coastOptions" hidden>
+  <label>Coastal artwork<select name="scene"><option>Coastal cliffs</option><option>Headland</option><option>Beach</option></select></label>
+  <img id="coastPreview" alt="Selected coast" style="width:100%;max-width:540px">
+  </div>
+  <label>Local news<select name="local"><option>Local news</option><option>Off</option></select></label>
+  <label>Local headlines<select name="local_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>National news<select name="national"><option>NPR</option><option>CBS News</option><option>Off</option></select></label>
+  <label>National headlines<select name="national_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <p>Guest displays show Wi-Fi credentials and phone numbers to devices on the home network.</p>
+  <button type="submit" id="saveStay" disabled>Save guest settings</button>
+  <p id="stayStatus" role="status"></p>
+  <a href="/display/3.png">Guest landscape</a> · <a href="/display/4.png">Guest portrait</a>
+ </form>
+ <div class="card">
+  <h2>Shopping List and Reminders</h2>
+  <p>The first list edit starts a five-minute wait. Further edits join the same update without restarting the timer. Anyone with the QR link can edit this stay’s list through departure day, local time. Changing the guest name or arrival date starts a fresh list. Changes to the departure date keep the list.</p>
+  <label><input type="checkbox" id="shopEnabled"> Enable shopping for active stays</label>
+  <label>QR destination<select id="shopOrigin"><option value="local">Home network only</option><option value="public">Configured public HTTPS URL</option></select></label>
+  <p class="muted">The destination controls the link printed on the display. Disable shopping to revoke access on both networks.</p>
+  <div class="actions"><button id="shopSave" disabled>Save shopping settings</button>
+  <button id="shopRotate" disabled>Replace link</button>
+  <a id="shopLink" hidden target="_blank" rel="noopener noreferrer">Open this stay’s list</a></div>
+  <p id="shopStatus" role="status"></p>
+ </div>
+</section>
+<section id="displays" hidden>
+<div class="card">
+<h2>Display refresh schedule</h2>
+<label for="wakeMode">Local time</label>
+<select id="wakeMode"><option value="solar">Sunrise and sunset</option><option value="midday">Sunrise, 12:10 PM and sunset</option><option value="custom">Custom fixed times</option></select>
+<div id="wakeFixed"><label for="wakeTimes">Daily times, separated by commas (24-hour)</label><input id="wakeTimes" placeholder="06:10, 12:10, 18:10"></div>
+<p id="wakePreview"></p>
+<p class="muted">Preparation starts ten minutes early. Choose automatic daylight or manual night hours independently under Appearance. The display receives changes at its next successful refresh with app 0.4.13 or later.</p>
+<button id="wakeSave" disabled type="button">Save ongoing schedule</button><p role="status" id="wakeStatus"></p></div>
+  <div class="card">
+    <h2>Manual wake</h2>
+    <div class="check-row"><input id="manualEnabled" type="checkbox"><label for="manualEnabled">Refresh dashboard data when I wake the display</label></div>
+    <p class="muted">Scheduled wakes use the prepared image. On a manual wake, PaperHome requests fresh data and waits for the render. If it takes longer, the display uses the latest available image. Guest list edits still follow the five-minute batching rule.</p>
+    <label for="manualWait">Maximum wait in seconds (15–90)</label>
+    <input type="number" id="manualWait" min="15" max="90" required>
+    <label for="manualInterval">Minimum time between manual refreshes in seconds (30–600)</label>
+    <input type="number" id="manualInterval" min="30" max="600" required>
+    <button type="button" id="manualSave" disabled>Save manual wake settings</button>
+    <p role="status" id="manualStatus"></p></div>
+  <div class="card">
+    <h2>Samsung EM32DX</h2>
+    <label for="displayLayout">Display layout</label>
+    <select id="displayLayout" disabled>
+      <option value="main-portrait">Main Portrait</option>
+      <option value="main-landscape">Main Landscape</option>
+      <option value="guest-portrait">Guest Portrait</option>
+      <option value="guest-landscape">Guest Landscape</option>
+    </select>
+    <div class="actions">
+      <button type="button" id="saveLayout" disabled>Save display layout</button>
+      <a href="/display/selected.png" target="_blank" rel="noopener">Preview saved layout</a>
+    </div>
+    <p id="layoutStatus" role="status">Loading saved layout…</p>
+  </div>
+</section>
+
+<section id="system" hidden>
+<div class="card"><h2>Server health</h2><p id="resourceWarning" role="alert" style="color:#a33"></p>
+<div id="resources" style="line-height:1.8;white-space:pre-line"></div>
+<button id="refreshResources" type="button">Refresh status</button>
+<p class="muted">The ten latest version upgrades are retained. Older legacy snapshots are separate.</p></div>
+  <div class="card">
+    <h2>System</h2>
+    <p>PaperHome v__VERSION__</p>
+    <p>Proxmox LXC &middot; Debian</p>
+    <a class="button" href="/health">Health check</a>
+  </div>
+</section>
+
+<div class="actions">
+  <a class="button" href="/">Dashboard preview</a>
+</div>
+</main>
+
+<script>
+const csrf = "__CSRF__";
+const $ = id => document.getElementById(id);
+
+const tabs = {
+  homeassistant: "Home Assistant",
+  calendars: "Calendars",
+  appearance: "Appearance",
+  guest: "Guest suite",
+  displays: "Displays",
+  system: "System"
+};
+
+let config = {};
+let discovered = null;
+
+for (const [key, label] of Object.entries(tabs)) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.dataset.tab = key;
+  button.onclick = () => openTab(key);
+  $("tabs").appendChild(button);
+}
+
+function openTab(key) {
+  for (const id of Object.keys(tabs)) {
+    $(id).hidden = id !== key;
+  }
+  document.querySelectorAll("nav button").forEach(
+    b => b.classList.toggle("active", b.dataset.tab === key)
+  );
+}
+
+function status(message, error = false) {
+  $("status").textContent = message;
+  $("status").className = "status" + (error ? " error" : "");
+}
+
+async function api(path, body) {
+  const options = {
+    cache: "no-store",
+    headers: {"X-PaperHome-CSRF": csrf}
+  };
+
+  if (body !== undefined) {
+    options.method = "POST";
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch("/settings/api/" + path, options);
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Request failed");
+  }
+  return data;
+}
+
+async function displayLayout(save) {
+  const field = $("displayLayout");
+  const button = $("saveLayout");
+  const message = $("layoutStatus");
+  field.disabled = button.disabled = true;
+  try {
+    const data = await api("display-layout", save ? {layout: field.value} : undefined);
+    field.value = data.layout;
+    message.textContent = (save ? "Saved. " : "") +
+      "The next successful refresh uses " + field.selectedOptions[0].text + ".";
+  } catch (error) {
+    message.textContent = error.message;
+    if (!save) return;
+  }
+  field.disabled = button.disabled = false;
+}
+$("saveLayout").onclick = () => displayLayout(true);
+displayLayout(false);
+
+function connectionData() {
+  return {
+    ha_url: $("ha_url").value,
+    ha_token: $("ha_token").value
+  };
+}
+
+async function testConnection() {
+  $("test").disabled = true;
+  $("entity_card").hidden = true;
+  status("Connecting...");
+
+  try {
+    const result = await api("ha/test", connectionData());
+    discovered = result.entities;
+    populateEntities();
+
+    status("Connected successfully. " +
+      discovered.weather.length + " weather entities, " +
+      discovered.todo.length + " grocery/to-do lists and " +
+      discovered.calendar.length + " calendars found.");
+
+    $("entity_card").hidden = false;
+  } catch (e) {
+    status(e.message, true);
+  } finally {
+    $("test").disabled = false;
+  }
+}
+
+function populateEntities() {
+  $("weather").replaceChildren(new Option("None", ""));
+
+  for (const entity of discovered.weather) {
+    $("weather").add(new Option(
+      entity.name + " (" + entity.id + ")", entity.id
+    ));
+  }
+
+  $("weather").value = config.weather_entity || "";
+
+  $("groceries").replaceChildren();
+
+  for (const entity of discovered.todo) {
+    const row = document.createElement("div");
+    row.className = "check-row";
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.id = entity.id;
+    check.value = entity.id;
+    check.checked = (config.grocery_entities || []).includes(entity.id);
+
+    const label = document.createElement("label");
+    label.htmlFor = entity.id;
+    label.textContent = entity.name;
+
+    row.append(check, label);
+    $("groceries").appendChild(row);
+  }
+
+  if (!discovered.todo.length) {
+    $("groceries").textContent = "No to-do lists discovered.";
+  }
+}
+
+async function saveConnection() {
+  $("save").disabled = true;
+
+  try {
+    const data = connectionData();
+    data.weather_entity = $("weather").value;
+    data.grocery_entities = [...document.querySelectorAll(
+      "#groceries input:checked"
+    )].map(e => e.value);
+
+    await api("ha/save", data);
+
+    $("ha_token").value = "";
+    await loadConfig();
+    status("Settings saved successfully.");
+  } catch (e) {
+    status(e.message, true);
+  } finally {
+    $("save").disabled = false;
+  }
+}
+
+async function loadConfig() {
+  config = await api("config");
+  $("ha_url").value = config.ha_url || "";
+
+  $("token_status").textContent = config.ha_token_saved
+    ? "Token saved. Leave blank to keep the existing token."
+    : "No access token saved.";
+}
+
+openTab("homeassistant");
+loadConfig().catch(e => status(e.message, true));
+
+async function loadSyncStatus() {
+  try {
+    const s = await api("sync/status");
+    const stamp = s.last_success
+      ? new Date(s.last_success).toLocaleString()
+      : "Never";
+    $("sync_status").textContent =
+      "Last successful synchronization: " + stamp +
+      (Object.keys(s.errors || {}).length
+        ? " — Some sources failed; cached data retained."
+        : "");
+  } catch (e) {
+    $("sync_status").textContent = e.message;
+  }
+}
+
+async function syncNow() {
+  $("sync_button").disabled = true;
+  $("sync_output").textContent =
+    "Synchronizing data and rendering image...";
+
+  try {
+    const result = await api("sync/run", {});
+    $("sync_output").textContent = result.output +
+      (result.success
+        ? "\nDashboard updated successfully."
+        : "\nPartial sync: some cached data retained.");
+    await loadSyncStatus();
+  } catch (e) {
+    $("sync_output").textContent = e.message;
+  } finally {
+    $("sync_button").disabled = false;
+  }
+}
+
+loadSyncStatus();
+
+let googleConfig = {};
+let googleRows = [];
+
+async function googleApi(path, body) {
+  const options = {
+    cache: "no-store",
+    headers: {"X-PaperHome-CSRF": csrf}
+  };
+
+  if (body !== undefined) {
+    options.method = "POST";
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(
+    "/settings/google/" + path, options
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Google request failed");
+  }
+
+  return data;
+}
+
+function googleStatus(message, error = false) {
+  $("google_status").textContent = message;
+  $("google_status").className =
+    "status" + (error ? " error" : "");
+}
+
+$("google_json").addEventListener("change", async event => {
+  try {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const data = JSON.parse(await file.text());
+
+    if (!data.web) {
+      throw new Error("Expected Web application OAuth JSON");
+    }
+
+    $("google_client_id").value = data.web.client_id;
+    $("google_client_secret").value = data.web.client_secret;
+
+    googleStatus("Credentials imported. Click Save credentials.");
+  } catch (e) {
+    googleStatus(e.message, true);
+  }
+});
+
+async function loadGoogle() {
+  googleConfig = await googleApi("config");
+
+  $("google_client_id").value = googleConfig.client_id || "";
+
+  $("google_secret_status").textContent =
+    googleConfig.secret_saved
+      ? "Secret saved. Leave blank to keep it."
+      : "No client secret saved.";
+
+  $("calendar_lookahead").value = googleConfig.lookahead;
+  $("calendar_max_events").value = googleConfig.max_events;
+
+  $("calendar_recurring").checked =
+    googleConfig.next_recurring_only;
+
+  const container = $("google_accounts");
+  container.replaceChildren();
+
+  for (const account of googleConfig.accounts) {
+    const row = document.createElement("div");
+    row.className = "check-row";
+
+    const name = document.createElement("strong");
+    name.textContent = account.name;
+
+    const button = document.createElement("button");
+    button.textContent = "Disconnect";
+    button.style.marginLeft = "12px";
+
+    button.onclick = async () => {
+      if (!confirm("Disconnect this Google account?")) return;
+
+      try {
+        await googleApi("disconnect", {account: account.id});
+        await loadGoogle();
+        await discoverGoogle();
+      } catch (e) {
+        googleStatus(e.message, true);
+      }
+    };
+
+    row.append(name, button);
+    container.appendChild(row);
+  }
+
+  if (!googleConfig.accounts.length) {
+    container.textContent = "No Google accounts connected.";
+  }
+
+  googleStatus(
+    googleConfig.accounts.length
+      ? "Google accounts connected."
+      : googleConfig.secret_saved
+        ? "OAuth credentials saved."
+        : "Enter OAuth credentials."
+  );
+}
+
+async function saveGoogleCredentials() {
+  try {
+    await googleApi("credentials", {
+      client_id: $("google_client_id").value,
+      client_secret: $("google_client_secret").value
+    });
+
+    $("google_client_secret").value = "";
+    $("google_json").value = "";
+
+    await loadGoogle();
+
+    googleStatus("Credentials saved successfully.");
+  } catch (e) {
+    googleStatus(e.message, true);
+  }
+}
+
+async function connectGoogle() {
+  try {
+    if (location.origin !== "http://localhost:18080") {
+      throw new Error(
+        "Open settings through the localhost:18080 SSH tunnel."
+      );
+    }
+
+    const result = await googleApi("connect", {});
+    window.location.assign(result.url);
+  } catch (e) {
+    googleStatus(e.message, true);
+  }
+}
+
+async function discoverGoogle() {
+  googleStatus("Discovering Google calendars...");
+
+  try {
+    const result = await googleApi("calendars");
+    const container = $("google_calendars");
+
+    if (result.errors.length) {
+      throw new Error(
+        "Could not retrieve all accounts. Reconnect affected accounts."
+      );
+    }
+
+    container.replaceChildren();
+    googleRows = [];
+
+    for (const calendar of result.calendars) {
+      const saved = googleConfig.selected_calendars.find(
+        item => item.account === calendar.account
+          && item.id === calendar.id
+      );
+
+      const row = document.createElement("div");
+      row.className = "check-row";
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.gap = "12px";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = Boolean(saved);
+
+      const info = document.createElement("div");
+      info.style.flex = "1";
+
+      const name = document.createElement("strong");
+      name.textContent = calendar.name;
+
+      const account = document.createElement("div");
+      account.className = "muted";
+      account.textContent = calendar.account;
+
+      info.append(name, account);
+
+      const owner = document.createElement("select");
+      owner.style.width = "120px";
+
+      for (const value of ["Person A", "Person B", "Shared"]) {
+        owner.add(new Option(value, value));
+      }
+
+      owner.value = saved ? saved.owner : "Shared";
+
+      row.append(check, info, owner);
+      container.appendChild(row);
+
+      googleRows.push({calendar, check, owner});
+    }
+
+    googleStatus(
+      result.calendars.length + " calendars discovered."
+    );
+  } catch (e) {
+    googleStatus(e.message, true);
+  }
+}
+
+async function saveCalendarSelection() {
+  try {
+    const calendars = googleRows.length
+      ? googleRows.filter(r => r.check.checked)
+          .map(r => ({
+            ...r.calendar,
+            owner: r.owner.value
+          }))
+      : undefined;
+
+    await googleApi("selection", {
+      ...(calendars !== undefined ? {calendars} : {}),
+      lookahead: Number($("calendar_lookahead").value),
+      max_events: Number($("calendar_max_events").value),
+      next_recurring_only: $("calendar_recurring").checked
+    });
+
+    await loadGoogle();
+    googleStatus("Calendar preferences saved.");
+  } catch (e) {
+    googleStatus(e.message, true);
+  }
+}
+
+loadGoogle().then(() => {
+  if (location.hash === "#calendars") {
+    openTab("calendars");
+    if (googleConfig.accounts.length) {
+      discoverGoogle();
+    }
+  }
+}).catch(e => googleStatus(e.message, true));
+
+let seriesRows = [];
+let previousExclusions = [];
+
+async function loadDisplayPreferences() {
+  try {
+    const data = await googleApi("display-preferences");
+
+    $("compact_recurring").checked = data.compact;
+    $("private_mode").value = data.private_mode;
+    $("cell_titles").value = data.cell_titles;
+
+    previousExclusions = data.excluded;
+    seriesRows = [];
+
+    const container = $("excluded_series");
+    container.replaceChildren();
+
+    for (const series of data.series) {
+      const row = document.createElement("div");
+      row.className = "check-row";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = data.excluded.includes(series.id);
+
+      const label = document.createElement("label");
+      label.append(
+        check,
+        document.createTextNode(
+          " " + series.title + " (" + series.owner + ")"
+        )
+      );
+
+      row.appendChild(label);
+      container.appendChild(row);
+
+      seriesRows.push({id: series.id, check});
+    }
+
+    if (!seriesRows.length) {
+      container.textContent =
+        "No recurring series found. Synchronize calendars first.";
+    }
+  } catch (e) {
+    $("display_preferences_status").textContent = e.message;
+  }
+}
+
+async function saveDisplayPreferences() {
+  try {
+    const visibleIds = new Set(seriesRows.map(r => r.id));
+
+    const excluded = [
+      ...previousExclusions.filter(id => !visibleIds.has(id)),
+      ...seriesRows.filter(r => r.check.checked).map(r => r.id)
+    ];
+
+    await googleApi("display-preferences", {
+      compact: $("compact_recurring").checked,
+      private_mode: $("private_mode").value,
+      cell_titles: Number($("cell_titles").value),
+      excluded
+    });
+
+    previousExclusions = excluded;
+
+    $("display_preferences_status").textContent =
+      "Saved. Use Sync and Render Now to update the dashboard.";
+  } catch (e) {
+    $("display_preferences_status").textContent = e.message;
+  }
+}
+
+loadDisplayPreferences();
+async function apAPI(path,body,raw=false){
+ const options={cache:'no-store',headers:{'X-PaperHome-CSRF':csrf}};
+ if(body!==undefined){options.method='POST';options.headers['Content-Type']=raw?'application/zip':'application/json';options.body=raw?body:JSON.stringify(body);}
+ const response=await fetch('/settings/appearance/'+path,options);const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'Request failed');return data;
+}
+const apFields={theme_mode:'ap_mode',fixed_theme:'ap_fixed',interval:'ap_interval',order:'ap_order',weekday:'ap_weekday',scene_mode:'ap_scene',fixed_scene:'ap_fixed_scene',daylight_mode:'ap_daylight',night_start:'ap_night_start',night_end:'ap_night_end',artwork_prominence:'ap_prominence'};
+function apDaylight(){
+ const manual=$('ap_daylight').value==='manual';
+ $('ap_hours').hidden=!manual;
+ $('ap_sun').hidden=manual;
+}
+$('ap_daylight').onchange=apDaylight;
+function apThemeBanner(a,names){
+ let banner=document.getElementById('ph-theme-banner');
+ if(!banner){
+  banner=document.createElement('section');banner.id='ph-theme-banner';
+  banner.style.cssText='position:relative;isolation:isolate;overflow:hidden;min-height:132px;max-width:1120px;margin:12px auto 20px;border-radius:12px;display:flex;align-items:center;padding:22px 26px;color:#fff9ed;background:#24443f;box-sizing:border-box;';
+  const art=document.createElement('img');art.alt='';art.id='ph-banner-art';art.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:-2;';
+  const shade=document.createElement('div');shade.style.cssText='position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,28,31,.94),rgba(10,28,31,.75) 38%,rgba(10,28,31,.15) 85%);z-index:-1;';
+  const copy=document.createElement('div');const eyebrow=document.createElement('div');eyebrow.textContent='PAPERHOME · THEME';eyebrow.style.cssText='font-size:11px;letter-spacing:2px;font-weight:600;';
+  const title=document.createElement('div');title.id='ph-banner-title';title.style.cssText='font:normal 29px/1.2 Georgia,serif;margin:7px 0;';
+  const meta=document.createElement('div');meta.id='ph-banner-meta';meta.style.cssText='font-size:13px;';copy.append(eyebrow,title,meta);banner.append(art,shade,copy);
+  const header=document.querySelector('header');if(header)header.after(banner);else document.body.prepend(banner);
+ }
+ document.getElementById('ph-banner-title').textContent=names[a.theme]||a.theme;
+ document.getElementById('ph-banner-meta').textContent='Selected for next render · '+a.scene;
+ document.getElementById('ph-banner-art').src='/settings/appearance/art/'+encodeURIComponent(a.theme)+'/'+encodeURIComponent(a.scene)+'?v='+Date.now();
+}
+async function apLoad(){
+ const data=await apAPI('config'), p=data.preferences, a=data.active, names=Object.fromEntries(data.themes.map(t=>[t.id,t.name]));
+ apThemeBanner(a,names);
+ $('ap_active').textContent='Selected on next render: '+(names[a.theme]||a.theme)+' · '+a.scene+' | Next rotation: '+(names[a.next_theme]||a.next_theme);
+ const grid=$('ap_themes'), fixed=$('ap_fixed');grid.replaceChildren();fixed.replaceChildren();
+ for(const t of data.themes){fixed.add(new Option(t.name,t.id));const card=document.createElement('div');card.style.cssText='border:1px solid #ccd6ce;border-radius:9px;padding:10px;min-width:0';const im=document.createElement('img');im.style.cssText='width:100%;height:110px;object-fit:contain;background:white';const url=s=>'/settings/appearance/art/'+encodeURIComponent(t.id)+'/'+encodeURIComponent(s);im.src=url('sunny');im.alt=t.name;const title=document.createElement('strong');title.textContent=t.name;const select=document.createElement('select');for(const s of (t.artwork||t.scenes))select.add(new Option(s,s));select.onchange=()=>im.src=url(select.value);const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.className='ap_enabled';check.value=t.id;check.checked=p.enabled_themes.includes(t.id);label.append(check,document.createTextNode(' Include in rotation'));card.append(im,title,select,label);
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+ const update=document.createElement('button');update.type='button';update.textContent='Update ZIP';
+ const file=document.createElement('input');file.type='file';file.accept='.zip,application/zip';file.hidden=true;
+ update.onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;if(f.size>32*1024*1024){$('ap_status').textContent='ZIP exceeds 32 MiB.';return;}if(!confirm('Replace all artwork in '+t.name+'? Previous files will be archived. Unsaved appearance edits will be discarded.'))return;await apMutate('update/'+encodeURIComponent(t.id),f,true,update,'Theme updated. Sync and Render Now to apply.');};
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.disabled=data.themes.length<=1;remove.onclick=async()=>{if(confirm('Remove '+t.name+' from your library and rotation? Previous files will be archived. Unsaved appearance edits will be discarded.'))await apMutate('delete/'+encodeURIComponent(t.id),{},false,remove,'Theme removed. Sync and Render Now to apply.');};
+ actions.append(update,remove,file);card.append(actions);grid.append(card);}
+ for(const [key,id] of Object.entries(apFields))$(id).value=p[key];$('ap_adaptive').checked=p.adaptive_layout;
+ $('ap_sun').textContent='Local daylight · Sunrise '+data.daylight.sunrise+' · Sunset '+data.daylight.sunset;
+ apDaylight();
+}
+$('ap_save').onclick=async()=>{const b=$('ap_save');b.disabled=true;try{const p={};for(const [key,id] of Object.entries(apFields))p[key]=$(id).value;if(p.daylight_mode==='automatic'){delete p.night_start;delete p.night_end;}p.weekday=Number(p.weekday);p.enabled_themes=[...document.querySelectorAll('.ap_enabled:checked')].map(x=>x.value);p.adaptive_layout=$('ap_adaptive').checked;await apAPI('config',p);await apLoad();$('ap_status').textContent='Saved. Sync and Render Now to apply.';}catch(e){$('ap_status').textContent=e.message;}finally{b.disabled=false;}};
+$('ap_import').onclick=async()=>{const b=$('ap_import'),f=$('ap_zip').files[0];if(!f){$('ap_import_status').textContent='Choose a theme ZIP first.';return;}if(f.size>32*1024*1024){$('ap_import_status').textContent='File exceeds 32 MiB.';return;}b.disabled=true;try{await apAPI('import',f,true);$('ap_zip').value='';await apLoad();$('ap_import_status').textContent='Theme imported. Select it for rotation and save.';}catch(e){$('ap_import_status').textContent=e.message;}finally{b.disabled=false;}};
+async function apMutate(path,body,raw,button,message){button.disabled=true;try{await apAPI(path,body,raw);await apLoad();$('ap_status').textContent=message;}catch(e){$('ap_status').textContent=e.message;}finally{button.disabled=false;}}
+apLoad().catch(e=>$('ap_status').textContent=e.message);
+
+</script>
+<script>
+async function loadShop(change){
+ const status=$('shopStatus');
+ $('shopSave').disabled=$('shopRotate').disabled=true;
+ try{
+  const info=await api('guest-shop',change);
+  $('shopOrigin').value=info.origin;
+  $('shopEnabled').checked=info.enabled;
+  $('shopLink').hidden=!info.link;
+  $('shopLink').href=info.link;
+  status.textContent=(info.link?'Active for this stay.':info.enabled?'Waiting for an active stay.':'Shopping disabled.')+(change?' Guest images refresh automatically within the next five-minute window.':'');
+ }catch(e){status.textContent=e.message;}
+ finally{$('shopSave').disabled=$('shopRotate').disabled=false;}
+}
+$('shopSave').onclick=()=>loadShop({enabled:$('shopEnabled').checked,origin:$('shopOrigin').value,rotate:false});
+$('shopRotate').onclick=()=>{
+ if(confirm('Invalidate the previous link and keep the current list?'))loadShop({enabled:$('shopEnabled').checked,origin:$('shopOrigin').value,rotate:true});
+};
+loadShop();
+const stayForm = document.getElementById('stay');
+function showCoast(){
+  $('coastOptions').hidden=stayForm.elements.artwork.value!=='coast';
+  if($('coastOptions').hidden) return;
+  $('coastPreview').src='/settings/api/coast?scene='+encodeURIComponent(stayForm.elements.scene.value);
+}
+stayForm.elements.artwork.onchange=stayForm.elements.scene.onchange=showCoast;
+api('guest').then(values=>{
+  for(const [key,value] of Object.entries(values)) stayForm.elements.namedItem(key).value=value;
+  showCoast();
+  $('saveStay').disabled=false;
+}).catch(e=>$('stayStatus').textContent=e.message);
+stayForm.onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    await api('guest',Object.fromEntries(new FormData(stayForm)));
+    await loadShop();
+    $('stayStatus').textContent='Saved. Use Sync and Render Now to update immediately, or wait for the next render.';
+  }catch(error){$('stayStatus').textContent=error.message;}
+};
+</script>
+<script>
+(async function typography(){
+ const status=$('typeStatus'),save=$('typeSave'),reset=$('typeReset'),controls=$('typeControls');
+ const fields={};
+ try{
+  const config=await apAPI('typography');
+  const labels={headline:'Day headline',section:'Section headings',shopping:'Shopping items',event:'Coming Up titles',time:'Appointment times',details:'Secondary details',cell:'Calendar events',fade:'Background fade',halo:'White halo'};
+  const fontKeys={heading:'Headings',body:'Body text',calendar:'Calendar grid'};
+  const weights={400:'Regular',500:'Medium',600:'Semibold',700:'Bold',800:'Extra bold'};
+  const make=(tag,parent,cls='')=>{
+   const el=document.createElement(tag);el.className=cls;parent.append(el);return el;
+  };
+  function field(parent,key,label,options){
+   const line=make('label',parent);
+   line.textContent=label;
+   const el=fields[key]=make(options?'select':'input',line);
+   el.id='typo_'+key;
+   if(options){
+    for(const [value,name] of Object.entries(options))el.add(new Option(name,value));
+   }else{
+    const out=make('output',line);line.insertBefore(out,el);
+    el.type='range';[el.min,el.max]=config.ranges[key];
+    out.htmlFor=el.id;
+   }
+  }
+  for(const [key,label] of Object.entries(fontKeys)){
+   const row=make('div',controls,'pair');
+   field(row,key,label,config.fonts);
+   field(row,key+'_weight',label+' weight',weights);
+  }
+  const grid=make('div',controls,'ranges');
+  for(const [key,label] of Object.entries(labels))field(grid,key,label);
+  const values=()=>Object.fromEntries(Object.entries(fields).map(([k,el])=>[k,k in fontKeys?el.value:Number(el.value)]));
+  const loaded=new Set();
+  function preview(){
+   const v=values(),box=$('typeSample');
+   for(const key of Object.keys(labels))fields[key].previousElementSibling.value=v[key]+(['halo','fade'].includes(key)?'%':' px');
+   for(const key of Object.keys(fontKeys)){
+    const font=v[key];
+    if(!loaded.has(font)){
+     const face=new FontFace(font,'url(/assets/fonts/'+font+'.ttf)',{weight:'400 800'});
+     document.fonts.add(face);loaded.add(font);
+    }
+   }
+   const banner=$('ph-banner-art');
+   const art=banner?.src || '/settings/appearance/art/coastal-woodblock/sunny';
+   const veil='rgba(255,255,255,'+v.fade/100+')';
+   box.style.backgroundImage='linear-gradient('+veil+','+veil+'),url("'+art+'")';
+   box.style.textShadow=v.halo?[3,7,11].map(r=>'0 0 '+r*v.halo/100+'px rgba(255,255,255,'+Math.min(1,v.halo/100)+')').join(','):'none';
+   ['heading','body','body','calendar'].forEach((role,i)=>{
+    box.children[i].style.font=v[role+'_weight']+' '+[v.section,v.time,v.event,v.cell][i]+'px/1.2 "'+v[role]+'",sans-serif';
+   });
+  }
+  function set(v){for(const [k,el] of Object.entries(fields))el.value=v[k];preview();}
+  set(config.values);
+  controls.oninput=()=>{preview();status.textContent='Preview only. Save and render to update all four images.';};
+  async function applyTypography(resetDefaults){
+   const next=resetDefaults?config.defaults:values();
+   save.disabled=reset.disabled=true;
+   controls.inert=true;
+   status.textContent=resetDefaults?'Restoring recommended settings and rendering all four images…':'Saving and rendering all four images…';
+   try{
+    await apAPI('typography',next);
+    set(next);
+    status.textContent=(resetDefaults?'Recommended defaults restored.':'Saved.')+' Guest images update at most once every five minutes. Displays fetch images on their next refresh.';
+   }catch(e){status.textContent=e.message;}
+   finally{save.disabled=reset.disabled=false;controls.inert=false;}
+  }
+  reset.onclick=()=>applyTypography(true);
+  save.onclick=()=>applyTypography(false);
+  save.disabled=reset.disabled=false;
+  status.textContent='Preview uses sample text. Save and render updates the PNGs without syncing calendars.';
+ }catch(e){status.textContent='Could not load typography. '+e.message;}
+})();
+</script>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+function place(values){
+ const row=document.createElement('fieldset');
+ row.style.cssText='margin:14px 0;padding:14px;border:1px solid #bbcaca;border-radius:10px';
+ ['Restaurant','Address or town','Phone','Website (https://)'].forEach((title,i)=>{
+ const label=document.createElement('label'),input=document.createElement('input');
+ label.textContent=title; input.value=values[i]||'';label.append(input);row.append(label);
+ });
+ for(const [name,action] of [['Move up',()=>{if(row.previousElementSibling)row.beforeMove()}],['Remove',()=>row.remove()]]){
+ const btn=document.createElement('button');btn.type='button';btn.textContent=name;btn.onclick=action;row.append(btn);
+ }
+ row.beforeMove=()=>row.previousElementSibling.before(row);
+ el('favorites').append(row);
+}
+api('dining').then(rows=>{rows.forEach(place);el('savePlaces').disabled=false}).catch(err=>el('diningMessage').textContent=err.message);
+el('newPlace').onclick=()=>place([]);
+el('savePlaces').onclick=async()=>{
+ try{
+ const rows=Array.from(el('favorites').children,r=>Array.from(r.querySelectorAll('input'),i=>i.value.trim()));
+ await api('dining',rows);
+ el('diningMessage').textContent='Guide saved. The guest screens will refresh automatically.';
+ }catch(err){el('diningMessage').textContent=err.message}
+};
+async function health(){
+ try{
+ const data=await api('resources');
+ el('resourceWarning').textContent=data.warnings.join(' ');
+ el('resources').textContent=['CPU · '+data.cpu,'Memory · '+data.ram,'Disk · '+data.disk,
+ ...Object.entries(data.renders).map(([name,time])=>name+' images last published · '+time),
+ ...Object.entries(data.services).map(([name,state])=>name+' · '+state)].join('\n');
+ }catch(err){el('resources').textContent=err.message}
+}
+el('refreshResources').onclick=health;
+health();
+})();
+</script>
+<script>
+(()=>{
+ const mode=document.getElementById('wakeMode'),times=document.getElementById('wakeTimes'),save=document.getElementById('wakeSave'),status=document.getElementById('wakeStatus');
+ mode.onchange=()=>document.getElementById('wakeFixed').hidden=mode.value!=='custom';
+ async function refresh(write){
+  save.disabled=true;
+  try {
+   const p=await api('refresh-plan',write?{mode:mode.value,times:times.value.split(',').map(x=>x.trim())}:undefined);
+   mode.value=p.mode; times.value=p.times.join(', ');mode.onchange();
+   document.getElementById('wakePreview').textContent='Next planned wakes · '+p.next.join('  /  ');
+   status.textContent=p.until?'Battery trial ends '+p.until+'. Saving replaces the trial with an ongoing schedule.':write?'Schedule saved.':'';
+   save.disabled=false;
+  }catch(e){status.textContent=e.message;save.disabled=!write}
+ }
+ save.onclick=()=>refresh(true);refresh(false);
+})();
+</script>
+<script>
+(()=>{
+ const enabled=$('manualEnabled'),wait=$('manualWait'),interval=$('manualInterval'),save=$('manualSave'),message=$('manualStatus');
+ async function manual(write){
+  if(write && (!wait.reportValidity()||!interval.reportValidity())) return;
+  save.disabled=true;
+  try {
+   const p=await api('manual-refresh',write?{enabled:enabled.checked,wait:wait.valueAsNumber,interval:interval.valueAsNumber}:undefined);
+   enabled.checked=p.enabled;wait.value=p.wait;interval.value=p.interval;
+   message.textContent=write?'Manual wake settings saved.':'';
+   save.disabled=false;
+  }catch(e){message.textContent=e.message;save.disabled=!write}
+ }
+ save.onclick=()=>manual(true);manual(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html><meta charset="utf-8">
+{% from 'icons.html' import icon %}
+{% set t=typeface %}
+{% set lighthouse = (family if suite_mode else premium_family) == 'marine-layer' and active_scene in ['night','sunny','rainy','foggy'] %}
+<style>
+{% include 'display_style.css' %}
+{% if suite_mode %}@font-face{font-family:Allura;src:url("{{script_font}}")}{% endif %}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
+main{height:100vh;overflow:hidden;color:#102e38;font-size:{{t.shopping}}px;line-height:1.16}
+section,header,footer{position:absolute;left:60px;right:60px}
+header{top:54px}h1,h2,.hero,.names{font-family:"{{t.heading}}",sans-serif!important;font-weight:{{t.heading_weight}}!important}
+h1{font-size:{{t.headline*1.26}}px;letter-spacing:-4px;line-height:1.08}
+h2{font-size:{{t.section}}px;letter-spacing:-1px;border-bottom:2px solid #779392;padding-bottom:10px;margin-bottom:15px}
+.hero{font-size:54px;margin:14px 0}
+.welcome{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:52%}
+.welcome strong{font:400 99px/1 Allura!important;color:#833d25;transform:rotate(-5deg);position:relative}
+.welcome svg{position:absolute;bottom:9px;left:0;width:85%}
+.names{width:100%;font-size:58px;white-space:nowrap}
+small,em,footer,label{font-size:{{t.details}}px;letter-spacing:1px}
+small,em{font-weight:700!important;text-transform:uppercase;color:#914127}
+em{color:#25535a}b{font-weight:700!important}
+aside,footer,.forecast,.host{display:flex;justify-content:space-between;align-items:center}
+span{display:block;font-size:{{t.time}}px;color:#35565d}
+.forecast{top:350px;height:190px;border-block:4px solid #315458}
+nav{text-align:center;flex:1;border-right:2px solid #79918c77}nav:last-child{border:none}
+nav b{display:block;font-size:40px}svg{vertical-align:middle;margin-left:16px}
+figure{margin:0;background:#fffef4;mix-blend-mode:multiply;flex:none;text-align:center;width:222px}
+figure img{display:block;width:100%;image-rendering:pixelated;mix-blend-mode:multiply}
+label{display:block;padding:6px 0;background:transparent}
+footer{bottom:23px;letter-spacing:2px}footer div{color:#092127;text-shadow:0 0 7px white,0 0 12px white,0 0 18px white!important}
+article{font-size:{{t.event}}px;margin-bottom:18px;overflow-wrap:anywhere}
+.story{font-size:min(34px,{{t.event}}px);padding:9px 0;border-bottom:1px solid #78918c70}
+.story:last-child{border:none}.story small{margin-right:14px;font-size:23px}
+.agenda,.left,.contacts,.places,.photo,.guest-news,.list{top:595px;bottom:107px}
+.agenda{left:1010px}.left{width:875px}
+.cols,.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.items{grid-template-columns:1fr;gap:14px 22px;margin-bottom:22px}
+.items.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+.item{display:flex;gap:14px;overflow-wrap:anywhere}
+.item:before{content:"";flex:none;width:23px;height:23px;margin-top:6px;border:3px solid #224c50;border-radius:4px}
+.dot{display:inline-block;width:11px;height:11px;background:#162d32;border-radius:50%;margin-right:6px}
+.person-a{background:#2544a3}.person-b{background:#297128}
+.calendar{display:none}table{border-collapse:collapse;width:100%;table-layout:fixed}
+td,th{border:2px solid #80959199;vertical-align:top;padding:4px 8px}
+td{height:124px}td div{max-height:29px}td div:nth-of-type(3){font-size:20px!important}td div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:{{t.calendar_weight}} {{t.cell}}px/1.05 "{{t.calendar}}"!important}
+td b{display:block;text-align:right;font-size:29px}th{font-size:26px}.today{background:#efc66e77}
+.list,.contacts{width:835px}.list{bottom:auto;height:316px}.list h2{font-size:min(36px,{{t.section}}px)}
+.list aside>div{min-width:0;flex:1;margin-right:22px}
+.list .item{font-size:min(34px,{{t.shopping}}px);white-space:nowrap}
+.item div{overflow:hidden;text-overflow:ellipsis}
+.contacts{top:935px}.contacts figure{width:183px}.host{margin-top:5px}
+.places,.guest-news{left:970px;width:676px}.places{height:350px}
+.places aside>div{min-width:0;flex:1}.places article{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(33px,{{t.event}}px)}
+.guest-news{top:963px}.guest-news .story{font-size:min(30px,{{t.event}}px)}
+.photo{left:1720px}.photo img{display:block;width:100%;height:460px;object-fit:contain;margin-bottom:12px}
+.photo p{font-size:30px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.photo span{margin-top:8px;font-size:24px}
+.suite h2{font-size:min(43px,{{t.section}}px)}.suite .list h2{font-size:min(36px,{{t.section}}px)}
+@media(orientation:portrait){
+ .welcome{width:93%;top:165px}.welcome strong{font-size:125px!important}
+ .forecast{top:390px}.extra{display:none}
+ .calendar{display:block;top:632px}
+ .agenda{top:1305px;left:60px;bottom:530px}
+ .left{top:2050px;width:1320px;display:grid;align-items:start;grid-template-columns:570px 1fr;gap:48px}
+ .left.full{display:block}.left.full .items{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .left .items:not(.many){grid-template-columns:1fr}
+ .list{top:640px;width:1320px;height:342px}.suite .list h2{font-size:{{t.section}}px}
+ .contacts,.places{top:1030px;width:630px;height:610px}
+ .places{left:750px}.places aside{display:block}.places figure{width:202px}
+ .contacts figure{width:195px}.host{margin-top:22px}
+ .photo,.guest-news{top:1710px;left:60px;width:635px}
+ .photo img{height:425px}.guest-news{left:750px}.guest-news .story{font-size:min(34px,{{t.event}}px)}
+ .no-list .contacts,.no-list .places{top:670px}.no-list .guest-news,.no-list .photo{top:1350px}
+}
+@media(orientation:landscape){.no-list .contacts{top:595px}.no-list .contacts figure{width:255px}}
+{% if lighthouse %}
+/* Preserve the original photo. The beacon is at 88.2% across and 58.6% down. */
+main>.scene{height:220%;top:-42%;object-position:89% top}
+main::before{mask-image:linear-gradient(black 80%,transparent 89%)}
+.left,.agenda,.photo,.guest-news,.contacts{bottom:14%}
+@media(orientation:portrait){main::before{mask-image:linear-gradient(black 85%,transparent 89%)}.agenda{bottom:685px}.left{top:1890px;bottom:14%}.photo,.guest-news{top:1660px;bottom:14%}.photo img{height:310px}.contacts{bottom:auto}}
+footer{right:23%;color:white}
+footer div{color:white;text-shadow:0 1px 4px #09182d,0 0 7px #09182d!important}
+{% endif %}
+</style>
+{% macro code(src,caption) %}<figure><img src="{{src}}"><label>{{caption}}</label></figure>{% endmacro %}
+{% macro headlines(cls) %}{% if news %}<section class="{{cls}}"><h2>Headlines</h2>{% for story in news %}<div class="story"><small>{{story.region}}</small>{{story.title}}</div>{% endfor %}</section>{% endif %}{% endmacro %}
+<main class="{{'suite' if suite_mode else 'home'}} {{'no-list' if suite_mode and not shopping else ''}}">
+<img class="scene" src="{{art if suite_mode else vintage_hero}}">
+<header><h1>{{short_date}}</h1>
+{% if suite_mode %}
+<div class="welcome">{% if name %}<strong>Welcome,<svg viewBox="0 0 410 40"><path d="M5 33Q148 -5 336 19T385 9Q362 4 363 30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></strong>{% endif %}<div class="names">{{name or scene}}</div></div>
+{% else %}<div class="hero">{{weather.high}}° / {{weather.low}}° &nbsp; · &nbsp; {{location}}</div>{{weather.condition}}{% if weather.wind_speed is defined and weather.wind_speed is not none %} &nbsp; · &nbsp; Wind {{weather.wind_speed|round|int}} {{weather.wind_speed_unit|default("mph")}}{% endif %}{% if weather.humidity is defined and weather.humidity is not none %} &nbsp; · &nbsp; Humidity {{weather.humidity}}%{% endif %}{% endif %}
+</header>
+<section class="forecast">{% for d in [dict(day='Today',high=weather.high,low=weather.low,icon=today_icon if suite_mode else vintage_icon)]+weather.forecast[:7] %}
+<nav class="{{'extra' if loop.index>6 else ''}}"><em>{{d.day}}</em>{{icon(d.icon,76)}}<b>{{d.high}}° / {{d.low}}°</b><span>{{weather.condition if loop.first else (d.rain|string ~ '% rain' if d.rain is defined and d.rain is not none else '—')}}</span></nav>{% endfor %}</section>
+{% if suite_mode %}
+{% if shopping %}<section class="list"><aside><div><h2>Shopping</h2>
+<div class="items {{'many' if shopping.entries|length>4 else ''}}">{% for entry in shopping.entries %}<div class="item"><div>{{entry}}</div></div>{% else %}No items to buy{% endfor %}</div>
+<span id="extra" data-count="{{shopping.remaining}}">{% if shopping.remaining %}+{{shopping.remaining}} more · {% endif %}{{shopping.checked}} checked</span></div>{{code(shopping.qr,'Edit list')}}</aside></section>{% endif %}
+<section class="contacts"><h2>Guest Wi-Fi</h2><aside><div><b>{{suite.ssid}}</b><p>{{suite.key}}</p></div>{{code(qr,'Join Wi-Fi')}}</aside>
+{% for person,phone in suite.hosts.items() %}<div class="host"><b>{{person}}</b>{{phone}}</div>{% endfor %}</section>
+<section class="places"><h2>Nearby dining</h2><aside><div>{% for row in dining %}<article>{{row[0]}}<span>{{row[2] or row[1]}}</span></article>{% endfor %}</div>{{code(dining_qr,'Dining guide')}}</aside></section>
+{{headlines('guest-news')}}
+<section class="photo"><h2>{{'Photo of the day' if photo else 'Along the coast'}}</h2>
+{% if photo %}<img src="{{photo.image}}"><p>{{photo.caption}}</p><span>{{photo.credit}} · Lightened</span>{% else %}<img src="{{art}}"><p>{{scene}}</p>{% endif %}</section>
+{% else %}
+<section class="calendar"><h2>{{month_label}}</h2><table><tr>{% for d in 'Sun Mon Tue Wed Thu Fri Sat'.split() %}<th>{{d}}</th>{% endfor %}</tr>
+{% for week in calendar_days|batch(7) %}<tr>{% for day in week %}<td class="{{'today' if day.today else ''}}"><b>{{day.month or ''}} {{day.number or ''}}</b>
+{% for e in day.events[:2] %}<div><i class="dot {{e.owner|lower|replace(" ", "-")}}"></i>{{e.title}}</div>{% endfor %}
+{% set rest=day.hidden_count|default(0)+[day.events|length-2,0]|max %}{% if rest or day.recurring_count %}<div>{% if rest %}+{{rest}} {% endif %}{% if day.recurring_count %}↻{{day.recurring_count}}{% endif %}</div>{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></section>
+<section class="agenda"><h2>Coming Up</h2><div class="cols"><div>{% for e in upcoming_events[:12] %}<article><span><i class="dot {{e.owner|lower|replace(" ", "-")}}"></i>{{e.label}} · {{e.time}}</span>{{e.title}}</article>{% else %}{{'No events' if calendar_ready else 'Calendar data not yet available'}}{% endfor %}</div><div></div></div>
+<span id="more" data-count="{{agenda_hidden_count|default(0,true)+[upcoming_events|length-12,0]|max}}"></span>{% if calendar_errors %}<span>Some calendars could not sync.</span>{% endif %}</section>
+<section class="left"><div><h2>Shopping</h2><div class="items">{% for store,items in groceries.items() %}{% for item in items if not item.done %}<div class="item">{{item.name}}</div>{% endfor %}{% endfor %}</div><span id="extra" data-count="0"></span></div>
+{{headlines('home-news')}}</section>
+{% endif %}
+<footer><div>{{'Guest suite' if suite_mode else 'PaperHome · '~location}}</div><div>Updated {{updated}}</div></footer></main>
+<style>.home-news{position:static;min-width:0}.left>div{min-width:0}.home-news h2{margin-bottom:6px}.items,.items.many{display:flex;flex-flow:row wrap;align-content:flex-start;gap:0;min-height:2.32em}
+.item,.list .item{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.item div{display:inline}
+.item:before{display:none}
+.item+.item:before{display:inline;content:"/";border:0;margin:0 .55em}
+.item.newline:before{visibility:hidden}
+</style>
+<script>
+(async()=>{
+await document.fonts.ready;
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),full=e=>e.scrollHeight>e.clientHeight+2;
+const portrait=innerHeight>innerWidth;
+function shrink(node,box){
+ while(node && box.scrollWidth>box.clientWidth+1 && parseFloat(getComputedStyle(node).fontSize)>24)
+ node.style.fontSize=(parseFloat(getComputedStyle(node).fontSize)-2)+'px';
+}
+if(q('.welcome'))shrink(q('.names'),q('.names'));
+if(q('.agenda')){
+ const rows=all('.cols article'), [a,b]=all('.cols>div'),more=q('#more');
+ let n=+more.dataset.count;
+ while(rows.length){
+ const split=Math.ceil(rows.length/2);
+ a.replaceChildren(...rows.slice(0,split));b.replaceChildren(...rows.slice(split));
+ more.textContent=n?'+'+n+' more upcoming appointments':'';
+ if(!full(q('.agenda')))break;
+ rows.pop().remove();n++;
+ }
+}
+const list=q('.left')||q('.list'),items=all('.item'),extra=q('#extra');
+if(list){
+ if(q('.left')){
+ if(!items.length)q('.items').textContent='No items to buy';
+ if(items.length>4)q('.items').classList.add('many');
+ if(portrait&&(items.length>4||full(list)||!q('.home-news'))){
+  if(items.length>4||q('.left>div').offsetHeight>list.clientHeight||!q('.home-news')){
+   q('.home-news')?.remove();list.classList.add('full');
+  }
+ }
+ }
+ for(let i=1;i<items.length;i++){
+   if(items[i].offsetTop>items[i-1].offsetTop)items[i].classList.add('newline');
+ }
+ let n=+extra.dataset.count,tail=extra.textContent.split(' · ').pop();
+ const news=q('.home-news');
+ if(news){
+ const stories=all('.story');
+ while(stories.length&&(full(list)||stories.length>(portrait?2:4)))stories.pop().remove();
+ if(!stories.length){news.remove();if(portrait)list.classList.add('full');}
+ }
+ while(items.length&&full(list)){
+ items.pop().remove();extra.textContent='+'+(++n)+' more'+(tail?' · '+tail:'');
+ }
+}
+if(q('.guest-news')){
+ const stories=all('.story');
+ while(stories.length&&full(q('.guest-news')))stories.pop().remove();
+}
+document.documentElement.dataset.layout='ready';
+})();
+</script>

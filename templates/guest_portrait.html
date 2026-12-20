@@ -1,0 +1,169 @@
+<!doctype html><meta charset=utf-8><style>
+{% set t=typeface %}
+{% for name,url in [('title',serif),('body',t.fonts[t.body]),('script',script_font),('meta',t.fonts[t.heading])] %}
+@font-face{font-family:{{name}};src:url("{{url}}");font-weight:100 900}
+{% endfor %}
+*{margin:0;box-sizing:border-box}
+body{background:#f1e7d5;color:#163c39;font:{{t.body_weight}} {{t.event*1.2}}px/1.18 body;width:1440px;height:2560px;position:relative;padding:0 78px}
+header,.pair,footer,.line{display:flex;justify-content:space-between;align-items:center}
+header,footer,small,.kicker{font:{{t.heading_weight}} {{t.details*1.2}}px/1.2 meta;letter-spacing:2px;text-transform:uppercase;color:#49665e}
+header{height:154px}footer{position:absolute;bottom:55px;width:1284px;font-size:24px}
+h1,h2,h3{font:420 74px/1.13 title;letter-spacing:-2.4px}
+h1{font-size:115px}h3{font-size:{{t.section*1.08}}px}
+.welcome{font:400 148px/1.15 script;transform:rotate(-3deg);padding:10px 0 0 2px}
+em{font:italic 50px title;color:#a74726}
+.art{background:url({{art if mode!="night" else ""}}) center 53%/cover;height:{{430 if news|length>4 else 574}}px;margin:40px 0 36px}
+hr{border:0;border-top:3px solid #607870;margin:40px 0 35px}
+.week{display:flex;margin-top:32px}
+.week div{flex:1;text-align:center;border-left:2px solid #b1b8a7;font:600 34px body}
+.week div:first-child{border:0;color:#a74726}
+.week svg{display:block;margin:7px auto;mix-blend-mode:multiply}
+.cols{display:grid;grid-template-columns:1fr 514px;gap:56px}
+.kicker{color:#a74726;font-size:26px;margin:29px 0 9px}
+.story{font:430 42px/1.14 title;letter-spacing:-.6px}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);row-gap:9px;text-align:center;margin:25px 0}
+.dates span,.dates b{font:500 33px/62px body;height:62px}
+.dates b{height:36px;font:800 23px/36px meta;color:#48675e}
+.stay{background:#b3d0bf}.start{border-radius:32px 0 0 32px}.end{border-radius:0 32px 32px 0;background:#eabb7c}
+.dot.now,.dates .now{background:#194d49;color:#fff8e5;border-radius:50%;font-weight:bold}
+.desc{font-size:32px;line-height:1.45;color:#49665e}
+.dot{display:inline-block;width:23px;height:23px;border-radius:50%;margin-right:12px;vertical-align:middle}
+.qr{width:162px;mix-blend-mode:multiply;image-rendering:pixelated}
+.row{display:flex;align-items:center;gap:26px}
+.contact{font-size:35px;line-height:1.42}
+.pm .art{margin:0 -78px 54px;height:950px;background-position:60% center}
+.pm .place{padding:29px 0;border-bottom:2px solid #bec1ab}
+.place p{font-size:31px;margin-top:9px;color:#49665e}
+.todo{font-size:36px;line-height:1.58;margin:20px 0}
+.todo div:before{content:"";display:inline-block;height:24px;width:24px;border:3px solid #48675e;border-radius:5px;margin-right:18px}
+.night{background:linear-gradient(rgba(7,30,47,{{picture.shade.top if picture else 0.84}}) 14%,transparent 31%,transparent 51%,rgba(7,30,46,{{picture.shade.bottom if picture else 0.85}}) 68%,rgba(7,30,47,{{picture.shade.bottom+0.08 if picture else 0.95}})),url({{(picture.image if picture else art) if mode=="night" else ""}}) 35% 47%/cover;color:#fcf1dc}
+.night header,.night footer,.night em,.night .kicker{color:#ffda8a}
+.night .qr{mix-blend-mode:normal;filter:sepia(.3);width:186px}
+.bottom{position:absolute;bottom:152px;width:1284px}
+.night hr{border-color:#f8e8c380}
+.night footer{letter-spacing:0;text-transform:none;font:400 25px body}
+.night .contact{font-size:38px}
+.cols>*{min-width:0}
+.qr{image-rendering:pixelated;flex:none}
+.fit,.place,.place p,.clip,.story{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.welcome{width:100%;min-width:0;line-height:1.05;margin:-8px 0;font-size:112px}
+.pair .welcome{max-width:900px}
+.pair .welcome+*{flex:none}
+.welcome .fit{padding-right:30px;overflow:visible;text-overflow:clip}
+.guest-names{padding-left:40px}
+.pm .welcome{font-size:102px}
+.contact{max-width:570px}
+.story{font-size:{{[t.event+3,39]|min}}px;line-height:1.22}
+.news{height:{{755 if news|length>4 else 560}}px;overflow:hidden}
+.news .kicker{font-size:23px;margin:16px 0 5px}
+.news.compact .story{font:500 31px/1.18 body;margin:0 0 9px;white-space:normal;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.news.compact.dense .story{font-size:27px;margin-bottom:5px}
+.news.compact .kicker{display:inline;font-size:20px;margin-right:16px}
+.news:not(.compact) .story{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pm .place{padding:20px 0}
+.pm .row{margin-top:24px}
+.shopping{width:1050px;min-width:0}
+.purchases{min-height:2.9em;font-size:{{t.shopping}}px}
+.purchases span{display:inline-block;max-width:100%;vertical-align:top}
+.purchases span+span:before{content:"/";margin:0 .55em}
+.desc{overflow-wrap:anywhere}
+.night .welcome{font-size:122px}
+.night footer{gap:24px}
+.night footer span{flex:none}
+.night .contact{font-size:36px}
+.night .qr{filter:none}
+footer{bottom:39px}
+.stay.now{box-shadow:0 0 0 3px #194d49 inset}
+.end.now{box-shadow:0 0 0 6px #eabb7c inset}
+</style>
+{% from 'icons.html' import icon %}
+{% macro temp(v) %}{{v if v is number else '—'}}°{% endmacro %}
+{% macro calendar() %}
+<h3>{{'Your stay' if stay else today.strftime('%B')}}</h3>
+<div class="dates">{% for d in "SMTWTFS" %}<b>{{d}}</b>{% endfor %}
+{% for d in dates %}<span class="{% if stay and stay.arrival<=d<=stay.departure %}stay {{'start' if d==stay.arrival else ''}} {{'end' if d==stay.departure else ''}}{% endif %} {{'now' if d==today else ''}}">{{d.day}}</span>{% endfor %}</div>
+{% if stay %}
+<div class="desc"><div><span class="dot stay"></span>{{stay.arrival.strftime('%b %-d')}} – {{stay.departure.strftime('%b %-d')}} · {{stay.nights}} {{'night' if stay.nights==1 else 'nights'}}</div>
+<div><span class="dot now"></span>Today &nbsp; <span class="dot end"></span>Departure</div></div>
+{% endif %}
+{% endmacro %}
+{% macro wifi() %}<div class="row"><img class="qr" src="{{qr}}"><div class="contact"><h3>Wi-Fi</h3><div class="fit">{{suite.ssid}}</div><div class="fit">{{suite.key}}</div></div></div>{% endmacro %}
+{% macro contact() %}<div class="contact"><h3>Get in touch</h3>{% for person,phone in suite.hosts.items() %}<div class="fit">{{person}} &nbsp; {{phone}}</div>{% endfor %}</div>{% endmacro %}
+{% macro shop() %}
+{% if shopping %}
+<hr><div class="pair"><div class="shopping"><h3 class="fit">Shopping</h3>
+<div class="desc purchases">{% for item in shopping.entries %}<span>{{item}}</span>{% else %}No items to buy{% endfor %}</div>
+<div class="desc"><span id="remaining" data-count="{{shopping.remaining}}">{% if shopping.remaining %}+{{shopping.remaining}} more · {% endif %}</span>{{shopping.checked}} checked · Scan to edit</div>
+</div><img class="qr" src="{{shopping.qr}}"></div>
+{% endif %}
+{% endmacro %}
+{% macro greeting(text) %}
+<div class="welcome"><div class="fit">{{text}}{{',' if name else ''}}</div>
+{% if name %}<div class="fit guest-names">{{name}}</div>{% endif %}</div>
+{% endmacro %}
+<body class="{{mode}}">
+<header><span>{{scene}} &nbsp; / &nbsp; Guest suite</span><span>{{today.strftime('%A  %-d %b %Y')}}</span></header>
+{% if mode=='am' %}
+<div class="pair">{{greeting('Welcome' if name else 'Good morning')}}
+<div style="text-align:right"><h2>{{temp(weather.high)}} / {{temp(weather.low)}}</h2><small>{{weather.condition}}</small></div></div>
+<div class="art"></div>
+<div class="pair"><h3>The week ahead</h3><small>{{today.strftime('%b %-d')}} – {{dates[dates.index(today)+6].strftime('%b %-d')}}</small></div>
+<div class="week">{% for day in week %}<div>{{day.day}}{{icon(day.icon,75)}}{{temp(day.high)}} / {{temp(day.low)}}</div>{% endfor %}</div>
+<hr><div class="cols"><div class="news {{'compact' if news|length>4 else ''}}">
+{% if news %}<h3>Morning headlines</h3>
+{% for item in news %}<div class="story"><div class="kicker">{{item.region}}</div>{{item.title}}</div>{% endfor %}
+{% else %}<h3>Nearby dining</h3>{% for row in dining %}<div class="place">{{row[0]}}<p>{{row[2] or row[1]}}</p></div>{% endfor %}{% endif %}
+</div><div>{{calendar()}}</div></div>
+<hr><div class="pair">{{wifi()}}{{contact()}}</div>
+{{shop()}}
+{% elif mode=='pm' %}
+<div class="art"></div>
+<div class="pair">{% if name %}{{greeting('Good afternoon')}}{% else %}<h1>This afternoon.</h1>{% endif %}<em>{{temp(weather.high)}} / {{temp(weather.low)}}</em></div>
+<hr><div class="cols"><div><h3>Nearby dining</h3>
+{% for row in dining %}<div class="place"><div class="clip">{{row[0]}}</div><p>{{row[1]}}{% if row[2] %} &nbsp; / &nbsp; {{row[2]}}{% endif %}</p></div>{% endfor %}
+<div class="row"><img class="qr" src="{{dining_qr}}"><div>Explore the dining guide<p class="desc">Scan for more places nearby</p></div></div>
+</div><div>{{calendar()}}</div></div>
+{{shop()}}
+{% else %}
+{{greeting('Good evening')}}
+<div class="bottom"><div class="pair"><h2>Tomorrow</h2>{% if tomorrow %}<h3>H {{temp(tomorrow.high)}} / L {{temp(tomorrow.low)}}</h3>{% endif %}</div>
+<div style="margin:20px 0">{% if tomorrow %}{{tomorrow.condition or ''}}{% if tomorrow.night_label %} · {{tomorrow.night_label}} overnight{% endif %}{% if tomorrow.rain is number %} · {{tomorrow.rain|round|int}}% rain{% endif %}{% if tomorrow.wind is number and tomorrow.wind_unit %} · Wind {{tomorrow.wind|round|int}} {{tomorrow.wind_unit}}{% endif %}{% else %}Forecast unavailable{% endif %}</div>
+<hr><div class="pair">{{wifi()}}{{contact()}}</div>
+{% if picture %}<hr><div class="pair"><em class="clip">{{picture.caption.split('. ')[0]}}</em><small style="color:#ffda8a;flex:none">Photo of the day</small></div>{% endif %}</div>
+{% endif %}
+<footer>{% if mode=='night' and picture %}{{picture.credit}} · Cropped{% else %}{{today.strftime('%B')}} &nbsp; / &nbsp; Guest suite{% endif %}<span>Updated {{updated}}</span></footer>
+<script>
+window.addEventListener('load',async()=>{
+ await document.fonts.ready
+ for(const el of document.querySelectorAll('.fit')){
+   while(el.scrollWidth>el.clientWidth+1 && parseFloat(getComputedStyle(el).fontSize)>22)
+     el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)-2)+'px'
+ }
+ const news=document.querySelector('.news')
+ if(news && news.scrollHeight>news.clientHeight) news.classList.add('compact')
+ if(news && news.scrollHeight>news.clientHeight) news.classList.add('dense')
+ const purchases=document.querySelector('.purchases')
+ if(purchases){
+   const items=purchases.querySelectorAll('span')
+   for(let i=1;i<items.length;i++){
+     if(items[i].offsetTop>items[i-1].offsetTop) items[i].before(document.createElement('br'))
+   }
+ }
+ const last=document.querySelector('footer').previousElementSibling
+ if(last.getBoundingClientRect().bottom>document.querySelector('footer').offsetTop-15){
+   const art=document.querySelector('.art')
+   if(art) art.style.height=Math.max(200,art.offsetHeight-(last.getBoundingClientRect().bottom-document.querySelector('footer').offsetTop+20))+'px'
+ }
+ if(purchases){
+   const remaining=document.querySelector('#remaining')
+   let count=Number(remaining.dataset.count)
+   while(purchases.lastElementChild && last.getBoundingClientRect().bottom>document.querySelector('footer').offsetTop-12){
+     purchases.lastElementChild.remove()
+     if(purchases.lastElementChild?.matches('br')) purchases.lastElementChild.remove()
+     remaining.textContent='+'+(++count)+' more · '
+   }
+ }
+ document.documentElement.dataset.layout='ready'
+})
+</script>

@@ -1,0 +1,65 @@
+{% set t = typeface %}
+{% include 'display_style.css' %}
+main .dayhead{justify-content:flex-end;gap:5px}
+main .dayhead .rec{order:-1;margin-right:auto}
+main .dayhead .num{order:1;min-width:38px;font-size:29px!important;font-variant-numeric:tabular-nums}
+main .day:not(.today) .num{justify-content:flex-end}
+main .today .num{height:38px}
+main .hero h1{letter-spacing:-3px;font-weight:700}
+
+main .hero,main .shopping-body,main .weekdays,main .item-name{background:transparent!important}
+main .hero:before{display:none!important}
+main .hero *,main .hero,main .footer,main .sub,main .entry-meta,main .meta,main .note,main .item-name{color:#102b30!important}
+main .hero svg [stroke="black"]{stroke:#102b30!important}
+main .weekdays{color:#102b30!important}
+main .highlight,main .today .num{text-shadow:none!important}
+main .heading,main .forecast,main .weekdays,main .day,main .grid{border-color:#657979!important}
+main .check{background:white!important}
+main .hero-copy{padding-left:28px!important}
+main .hero .date{font-weight:bold}
+
+main .hero .condition,main .hero .meta{font-weight:600}
+main .hero svg{filter:drop-shadow(0 0 4px var(--halo))}
+main h1,main h2,main .hero .temp{
+ font-family:"{{t.heading}}",sans-serif!important;
+ font-weight:{{t.heading_weight}}!important;white-space:nowrap
+}
+main .hero h1{font-size:{{t.headline}}px!important;line-height:1.1;flex-shrink:0}
+main h2{font-size:{{t.section}}px!important;line-height:1.12;letter-spacing:-1px}
+main .item,main .item-name{font-size:{{t.shopping}}px!important}
+main .entry-title,main .entry-title *{font-size:{{t.event}}px!important}
+main .entry-meta,main .entry-meta *{font-size:{{t.time}}px!important}
+main .sub,main .note,main .footer,main .footer span,main .meta,main .rain{font-size:{{t.details}}px!important}
+main .day,main .day *,main .weekdays *{font-family:"{{t.calendar}}",sans-serif!important;font-weight:{{t.calendar_weight}}!important}
+main .day .event,main .day .event span{font-size:{{t.cell}}px!important;line-height:1.12;height:auto}
+main .day .event{min-height:{{(t.cell*1.12)|round(0,'ceil')|int}}px}
+main .hero-copy{min-width:0}
+main .agenda-columns{overflow:visible}
+@media(orientation:landscape){
+ main{grid-template-rows:540px 170px minmax(0,1fr) 38px}
+ main .heading{flex-shrink:0}
+ main .footer{line-height:1.12}
+}
+@media(orientation:portrait){
+ main,main.premium{grid-template-rows:540px 170px minmax(630px,1fr) var(--agenda-limit,690px) var(--list-height,340px) 38px}
+ main .agenda,main.premium .agenda{max-height:var(--agenda-limit,690px)}
+ main .dayhead{height:38px}
+ main .g-body .item-name{min-width:0;overflow-wrap:anywhere}
+ main .g-body .g-lists{columns:auto!important}
+ main .g-body .store{gap:6px 18px}
+ main .hero-copy,main.premium .hero-copy{width:60%}
+ main .hero .condition{font-size:32px}
+ main .hero .now{margin-top:12px}
+}
+@media(orientation:landscape){
+ main .lower{grid-template-columns:31% minmax(0,1fr)}
+ main .items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+ main .agenda-columns{flex-shrink:0}
+ main .entry>div{min-width:0}
+}
+
+main .hero .now .temp{line-height:1.2}
+main .hero .now{flex-shrink:0}
+main .agenda .entry-title{line-height:1.1}
+main .agenda .entry-meta{line-height:1.07}
+main .agenda-column{gap:6px}

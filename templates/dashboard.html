@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PaperHome</title>
+<style>
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --blue: #0000ff;
+  --green: #008000;
+  --red: #ff0000;
+  --yellow: #ffff00;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 1440px;
+  height: 2560px;
+  background: white;
+  color: black;
+  font-family: "Liberation Sans", sans-serif;
+}
+.dashboard {
+  width: 1440px;
+  height: 2560px;
+  padding: 48px;
+  display: grid;
+  grid-template-rows: 360px 170px 800px 420px 600px 44px;
+  gap: 14px;
+  overflow: hidden;
+}
+h1, h2, h3, p { margin: 0; }
+h2 {
+  font-size: 46px;
+  letter-spacing: -1px;
+}
+.panel {
+  border: 3px solid black;
+  border-radius: 24px;
+  padding: 24px;
+  overflow: hidden;
+}
+.header {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  border-bottom: 4px solid black;
+  position: relative;
+  overflow: hidden;
+}
+.household {
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+}
+.weekday {
+  font-size: 98px;
+  font-weight: 700;
+  letter-spacing: -5px;
+  margin-top: 8px;
+}
+.date { font-size: 40px; }
+.weather-current {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 16px;
+}
+.temperature {
+  font-size: 92px;
+  font-weight: bold;
+}
+.weather-description {
+  font-size: 30px;
+  line-height: 1.3;
+}
+.coast {
+  width: 100%;
+  height: 100%;
+}
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.forecast-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-right: 2px solid black;
+}
+.forecast-day:last-child { border: none; }
+.forecast-day strong {
+  font-size: 32px;
+  text-transform: uppercase;
+}
+.forecast-temp { font-size: 35px; }
+.calendar-panel {
+  display: flex;
+  flex-direction: column;
+}
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.legend {
+  display: flex;
+  gap: 24px;
+  font-size: 27px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.person-a { background: var(--blue); }
+.person-b { background: var(--green); }
+.shared { background: var(--black); }
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+  padding-bottom: 12px;
+}
+.calendar-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  border-top: 2px solid black;
+  border-left: 2px solid black;
+}
+.day {
+  padding: 8px;
+  border-bottom: 2px solid black;
+  border-right: 2px solid black;
+  overflow: hidden;
+  min-height: 0;
+}
+.day-number {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  align-items: center;
+  font-size: 29px;
+  font-weight: bold;
+}
+.is-today .day-number {
+  background: var(--yellow);
+  border: 2px solid black;
+  border-radius: 50%;
+}
+.empty { background: white; }
+.calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 23px;
+  margin-top: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.calendar-event .dot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.calendar-event span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.agenda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.agenda-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.agenda-heading .accent {
+  width: 20px;
+  height: 42px;
+  background: var(--blue);
+}
+.agenda-event {
+  display: flex;
+  align-items: center;
+  border-left: 12px solid black;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+}
+.agenda-event.person-a-border { border-color: var(--blue); }
+.agenda-event.person-b-border { border-color: var(--green); }
+.event-title {
+  font-size: 32px;
+  font-weight: bold;
+}
+.event-time {
+  font-size: 26px;
+  margin-top: 3px;
+}
+.grocery-panel {
+  position: relative;
+}
+.grocery-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.item-count { font-size: 28px; }
+.grocery-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+.store h3 {
+  font-size: 32px;
+  border-bottom: 4px solid var(--green);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.grocery-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 30px;
+  margin: 14px 0;
+}
+.checkbox {
+  width: 30px;
+  height: 30px;
+  border: 3px solid black;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.done .checkbox {
+  background: var(--green);
+  color: white;
+  font-weight: bold;
+}
+.done .item-name { text-decoration: line-through; }
+.botanical {
+  position: absolute;
+  width: 460px;
+  height: 245px;
+  right: 22px;
+  bottom: 12px;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 25px;
+}
+
+/* PaperHome v0.5 adaptive agenda */
+
+.dashboard {
+  grid-template-rows:
+    360px
+    170px
+    700px
+    auto
+    minmax(0, 1fr)
+    44px;
+}
+
+.calendar-weekdays {
+  background: var(--green);
+  color: white;
+  padding: 10px 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.unified-agenda {
+  padding: 18px 24px;
+}
+
+.unified-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--green);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.unified-heading span {
+  font-size: 25px;
+}
+
+.unified-event {
+  display: grid;
+  grid-template-columns: 18px 215px 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+  font-size: 29px;
+  min-height: 45px;
+  padding: 4px 8px;
+}
+
+.agenda-date {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.today-label {
+  background: var(--yellow);
+  border-radius: 6px;
+  padding: 3px 8px;
+  width: fit-content;
+}
+
+.agenda-title {
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agenda-more, .agenda-empty {
+  font-size: 24px;
+  padding: 10px 8px;
+}
+
+.grocery-heading {
+  background: var(--yellow);
+  padding: 12px 20px;
+  border-radius: 12px;
+}
+
+.grocery-panel {
+  min-height: 0;
+}
+
+.grocery-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grocery-item {
+  font-size: 29px;
+  margin: 9px 0;
+}
+
+.item-name {
+  overflow-wrap: anywhere;
+}
+
+.store h3 {
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+.botanical {
+  opacity: 1;
+}
+
+.grocery-dense .botanical {
+  display: none;
+}
+
+.grocery-dense .grocery-item {
+  font-size: 26px;
+  margin: 6px 0;
+}
+
+/* PaperHome v0.6 calendar fit */
+
+.calendar-panel {
+  min-height: 0;
+  min-width: 0;
+}
+
+.calendar-heading,
+.calendar-weekdays {
+  flex-shrink: 0;
+}
+
+.calendar-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows:
+    repeat({{ calendar_weeks|default(5) }}, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.day {
+  min-height: 0;
+  min-width: 0;
+  padding: 5px 8px;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 34px;
+  margin-bottom: 2px;
+}
+
+.day-number {
+  width: 33px;
+  height: 33px;
+  font-size: 27px;
+}
+
+.calendar-event {
+  font-size: 22px;
+  line-height: 23px;
+  margin: 0;
+  height: 23px;
+}
+
+.recurring-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.recurring-indicator .dot {
+  width: 10px;
+  height: 10px;
+}
+
+.calendar-more {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 23px;
+}
+
+{% if calendar_weeks|default(5) >= 6 %}
+.day-header { height: 29px; }
+.day-number { width: 28px; height: 28px; font-size: 24px; }
+.calendar-event { font-size: 20px; height: 21px; line-height: 21px; }
+.calendar-more { font-size: 19px; line-height: 21px; }
+{% endif %}
+
+/* PaperHome v0.6 spacing safeguard */
+.day { padding: 4px 7px; }
+.day-header { height: 30px; margin-bottom: 1px; }
+.calendar-event {
+  height: 21px;
+  line-height: 21px;
+  font-size: 21px;
+}
+.calendar-more {
+  line-height: 21px;
+  font-size: 19px;
+}
+</style>
+</head>
+<body>
+
+{% macro weather_icon(kind, size=88) %}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 100 100">
+  {% if kind == 'sun' %}
+  <circle cx="50" cy="50" r="23" fill="#ffff00"
+          stroke="black" stroke-width="3"/>
+  <g stroke="black" stroke-width="4" stroke-linecap="round">
+    <path d="M50 8V19 M50 81V92 M8 50H19 M81 50H92
+             M20 20L28 28 M72 72L80 80
+             M20 80L28 72 M72 28L80 20"/>
+  </g>
+  {% elif kind == 'rain' %}
+  <path d="M20 57 Q8 40 27 31 Q35 8 59 23
+           Q84 17 87 41 Q99 58 78 63 H26Z"
+        fill="white" stroke="black" stroke-width="4"/>
+  <path d="M30 72L23 90 M52 72L45 90 M74 72L67 90"
+        stroke="#0000ff" stroke-width="7"/>
+  {% else %}
+  <circle cx="67" cy="30" r="22" fill="#ffff00"
+          stroke="black" stroke-width="3"/>
+  <path d="M20 67 Q7 50 26 40 Q35 18 55 33
+           Q80 27 85 48 Q98 67 76 73 H25Z"
+        fill="white" stroke="black" stroke-width="4"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+
+<main class="dashboard">
+
+<section class="header">
+  <div>
+    <p class="household">{{ household }}</p>
+    <h1 class="weekday">{{ weekday }}</h1>
+    <p class="date">{{ date_label }}</p>
+    <div class="weather-current">
+      {{ weather_icon(weather.icon|default('cloud'), 112) }}
+      <span class="temperature">{{ weather.temperature }}°</span>
+      <div class="weather-description">
+        <strong>{{ location }}</strong><br>
+        {{ weather.condition }}<br>
+        H {{ weather.high }}° · L {{ weather.low }}°
+      </div>
+    </div>
+  </div>
+
+  <svg class="coast" viewBox="0 0 650 360">
+    <circle cx="510" cy="65" r="49" fill="#ffff00"/>
+    <path d="M0 170 Q150 95 310 180
+             Q450 125 650 170 V360 H0Z" fill="#0000ff"/>
+    <path d="M0 120 Q100 90 210 150
+             L350 300 L0 360Z" fill="#008000"/>
+    <path d="M0 215 Q180 150 290 255
+             L420 360 H0Z" fill="black"/>
+    <path d="M210 360 Q280 250 385 252
+             Q480 270 650 220 V360Z" fill="#008000"/>
+    <g stroke="white" stroke-width="5" fill="none">
+      <path d="M350 195 Q410 178 470 195"/>
+      <path d="M470 215 Q520 200 590 215"/>
+      <path d="M365 232 Q410 218 465 232"/>
+    </g>
+    <path d="M108 210 Q120 145 103 77"
+          stroke="black" stroke-width="15" fill="none"/>
+    <path d="M102 80 Q30 88 18 60
+             Q34 22 94 39 Q145 1 185 43
+             Q214 77 152 88Z" fill="#008000"
+          stroke="black" stroke-width="5"/>
+    <g fill="#ff0000">
+      <circle cx="490" cy="315" r="12"/>
+      <circle cx="520" cy="292" r="9"/>
+      <circle cx="548" cy="330" r="13"/>
+      <circle cx="580" cy="303" r="10"/>
+      <circle cx="610" cy="340" r="12"/>
+    </g>
+    <g stroke="black" stroke-width="3" fill="none">
+      <path d="M365 65 Q376 54 389 65 Q400 54 413 65"/>
+      <path d="M425 102 Q437 91 449 102 Q460 91 472 102"/>
+    </g>
+  </svg>
+</section>
+
+<section class="panel forecast">
+  {% for day in weather.forecast %}
+  <div class="forecast-day">
+    {{ weather_icon(day.icon, 85) }}
+    <div>
+      <strong>{{ day.day }}</strong>
+      <p class="forecast-temp">{{ day.high }}° / {{ day.low }}°</p>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel calendar-panel">
+  <div class="calendar-heading">
+    <h2>{{ month_label }}</h2>
+    <div class="legend">
+      <span><i class="dot person-a"></i>Person A</span>
+      <span><i class="dot person-b"></i>Person B</span>
+      <span><i class="dot shared"></i>Shared</span>
+    </div>
+  </div>
+  <div class="calendar-weekdays">
+    {% for label in ['SUN','MON','TUE','WED','THU','FRI','SAT'] %}
+    <div>{{ label }}</div>
+    {% endfor %}
+  </div>
+  <div class="calendar-grid">
+    {% for day in calendar_days %}
+    <div class="day {{ 'is-today' if day.today else '' }} {{ 'empty' if not day.number else '' }}">
+      {% if day.number %}
+      <div class="day-header">
+        <span class="day-number">{{ day.number }}</span>
+        {% if day.recurring_count %}
+        <div class="recurring-indicator">
+          {% for owner in day.recurring_owners %}
+          <i class="dot {{ owner|lower|replace(" ", "-") }}"></i>
+          {% endfor %}
+          <span>↻{{ day.recurring_count }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% for event in day.events %}
+      <div class="calendar-event">
+        <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+        <span>{{ event.title }}</span>
+      </div>
+      {% endfor %}
+      {% if day.hidden_count %}
+      <div class="calendar-more">
+        +{{ day.hidden_count }} more
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+
+<section class="panel unified-agenda">
+  <div class="unified-heading">
+    <h2>Coming Up</h2>
+    <span>Next {{ calendar_lookahead }} days</span>
+  </div>
+
+  {% for event in upcoming_events %}
+  <div class="unified-event">
+    <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+    <span class="agenda-date {{ 'today-label' if event.is_today else '' }}">
+      {{ event.label }}
+    </span>
+    <span class="agenda-time">{{ event.time }}</span>
+    <span class="agenda-title">{{ event.title }}</span>
+  </div>
+  {% else %}
+  <p class="agenda-empty">
+    {{ 'Nothing scheduled' if calendar_ready
+       else 'Calendar data not yet available' }}
+  </p>
+  {% endfor %}
+
+  {% if agenda_hidden_count %}
+  <p class="agenda-more">
+    + {{ agenda_hidden_count }} more upcoming appointments
+  </p>
+  {% endif %}
+
+  {% if calendar_errors %}
+  <p class="agenda-more">
+    Some calendars could not sync. Cached data shown.
+  </p>
+  {% endif %}
+</section>
+
+
+<section class="panel grocery-panel {{ 'grocery-dense' if grocery_count > 12 or upcoming_events|length > 6 else '' }}">
+  <div class="grocery-heading">
+    <h2>Groceries</h2>
+    <span class="item-count">{{ grocery_count }} items to buy</span>
+  </div>
+  <div class="grocery-columns">
+    {% for store, items in groceries.items() %}
+    <div class="store">
+      <h3>{{ store }}</h3>
+      {% for item in items[:12] %}
+      <div class="grocery-item {{ 'done' if item.done else '' }}">
+        <span class="checkbox">{{ '✓' if item.done else '' }}</span>
+        <span class="item-name">{{ item.name }}</span>
+      </div>
+      {% endfor %}
+      {% if items|length > 12 %}
+      <p style="font-size:23px">
+        + {{ items|length - 12 }} more
+      </p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <svg class="botanical" viewBox="0 0 460 245">
+    <g stroke="black" stroke-width="4" fill="none">
+      <path d="M440 235 Q260 170 110 40"/>
+      <path d="M440 235 Q330 110 345 10"/>
+    </g>
+    <g fill="#008000" stroke="black" stroke-width="2">
+      <ellipse cx="155" cy="52" rx="48" ry="20" transform="rotate(-24 155 52)"/>
+      <ellipse cx="154" cy="115" rx="50" ry="22" transform="rotate(48 154 115)"/>
+      <ellipse cx="237" cy="107" rx="49" ry="22" transform="rotate(-24 237 107)"/>
+      <ellipse cx="253" cy="181" rx="50" ry="22" transform="rotate(42 253 181)"/>
+      <ellipse cx="320" cy="154" rx="47" ry="20" transform="rotate(-22 320 154)"/>
+      <ellipse cx="312" cy="57" rx="20" ry="45" transform="rotate(-30 312 57)"/>
+      <ellipse cx="381" cy="94" rx="23" ry="47" transform="rotate(35 381 94)"/>
+      <ellipse cx="391" cy="172" rx="22" ry="47" transform="rotate(50 391 172)"/>
+    </g>
+    <circle cx="216" cy="153" r="26" fill="#ffff00" stroke="black" stroke-width="3"/>
+    <circle cx="286" cy="94" r="24" fill="#ffff00" stroke="black" stroke-width="3"/>
+  </svg>
+</section>
+
+<footer class="footer">
+  <span>PaperHome · {{ location }}</span>
+  <span>Updated {{ updated }}</span>
+</footer>
+
+</main>
+</body>
+</html>

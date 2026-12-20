@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <path id="gull" d="M0 0q20 -8 35 10Q47 -4 69 -4Q48 2 35 20Q20 4 0 0" fill="#183c42"/>
+ <g id="pine" fill="#194e48">
+  <path d="M0 0Q-8 -92 16 -161L22 -157Q4 -100 9 -82L67 -143L71 -136L10 -62L20 0Z"/>
+  <path d="M-76 -144Q-101 -157 -60 -173Q-68 -189 -15 -190Q-4 -216 34 -198Q98 -208 99 -180Q155 -174 130 -156Q84 -145 27 -152Q-18 -132 -76 -144M34 -113Q6 -135 66 -147Q130 -157 142 -125Q101 -117 34 -113"/>
+ </g>
+</defs>
+<rect width="1600" height="600" fill="#fffef6"/>
+{% if sky|default('sunny') == 'night' %}
+<rect width="1600" height="350" fill="#d5e9ed"/>
+<circle cx="1080" cy="200" r="83" fill="white"/><circle cx="1040" cy="175" r="72" fill="#d5e9ed"/>
+<path d="M1340 170L600 104V238Z" fill="#fffbd4"/>
+{% elif sky|default('sunny') in ['foggy','rainy'] %}
+<path d="M550 255Q590 171 740 197Q863 88 1010 178Q1130 114 1260 230Z" fill="#cfdfdc"/>
+<path d="M830 226H1170M725 248H1040" stroke="white" stroke-width="13"/>
+{% if sky=='rainy' %}<path d="M870 269l-18 37M950 269l-18 37M1030 269l-18 37M1110 269l-18 37M1190 269l-18 37" stroke="#42818b" stroke-width="8"/>{% endif %}
+{% else %}
+<circle cx="1080" cy="225" r="108" fill="#ffcb56"/>
+{% endif %}
+<path fill="#b5d8d2" d="M0 370V196Q305 138 530 236L640 220L907 328L1240 351L1600 270V370"/>
+<path fill="#619b96" d="M0 280Q430 188 799 352H0M1010 352L1320 284L1410 302L1600 210V352"/>
+<path fill="#e0f1ea" d="M0 345H1600V600H0Z"/>
+<path fill="#34848a" d="M0 374H1030L350 396L881 424L120 440L740 481L0 527ZM1600 370L1160 390L1410 408L965 445L1600 427Z"/>
+<path fill="#ffcf71" d="M978 358H1182L1030 372H1110L995 403L1090 409L954 430L1024 402L991 394L1080 368Z"/>
+<path d="M320 465Q1270 430 1220 492T680 600H1600V438Q1410 420 320 465" fill="#edd19a"/>
+<path d="M580 461Q1320 425 1190 506T644 620" fill="none" stroke="white" stroke-width="16"/>
+<path fill="#236061" d="M1600 333L1440 357L1398 389L1230 411L1180 437L1388 451L1443 476L1600 487Z"/>
+<path fill="#84a75f" d="M1600 320Q1480 310 1414 361L1200 411L1320 410L1450 388L1600 399Z"/>
+{% if scene == 'Headland' %}
+<g stroke="#153d43" stroke-width="6" fill="white">
+<path d="M1304 383L1327 202H1383L1403 383Z"/><path fill="#20404a" d="M1316 290L1322 251H1389L1394 290Z"/>
+<path d="M1327 200V150H1383V200Z" fill="#ffd663"/><path d="M1306 201H1404M1355 153V199M1355 135V104"/>
+<path fill="#bb4933" d="M1310 151L1355 122L1400 151Z"/>
+<path d="M1395 382V328H1502V382Z"/><path fill="#bb4933" d="M1380 330L1415 293H1483L1515 330Z"/>
+<path d="M1345 381V342H1362V381M1431 350H1446V364H1431Z" fill="#20404a"/></g>
+{% elif scene == 'Beach' %}
+<path d="M770 356H1600M802 356V396M870 356V392M940 356V392M1010 356V392M1080 356V395M1150 356V396M1220 356V401M1290 356V392M1360 356V390" stroke="#193f48" stroke-width="10"/>
+<path d="M765 350V325H826V350Z" fill="#bc5234"/>
+{% else %}
+<use href="#pine" transform="translate(1440 375) scale(1.38)"/><use href="#pine" transform="translate(1300 400) scale(.82)"/>
+{% endif %}
+<use href="#gull" x="853" y="171"/><use href="#gull" x="929" y="134"/><use href="#gull" x="780" y="115"/>
+<path fill="#194e48" d="M945 600Q1066 523 1220 544L1280 513L1421 502L1600 443V600Z"/>
+<use href="#pine" transform="translate(1570 540) scale(.9)"/>
+</svg>

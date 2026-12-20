@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123e38"><title>Display Monitor · PaperHome</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#183b35;font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:760px;margin:auto;padding:0 16px}header{background:#123e38;color:#fff;padding:12px 0 34px}
+nav,.row,.line,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;font-weight:600}
+nav a:last-child{padding:0 15px;border:1px solid #82aa98;border-radius:24px}
+h1{font-size:30px;letter-spacing:-1px;margin:19px 0 2px}header p{color:#c7dfd3;margin:0;font-size:14px}
+section,details{background:white;border:1px solid #dde5dc;border-radius:19px;padding:18px;margin:0 0 14px}
+body>main{margin-top:-18px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h2{font-size:19px;margin:0 0 12px;letter-spacing:-.4px}
+small,.hint{font-size:14px;color:#526b62}small{display:block}
+b{font-weight:650}.row{padding:11px 0;border-top:1px solid #e5eae3;font-size:15px}
+.row>*{min-width:0}.row b{text-align:right}
+.tag{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;font-weight:750;color:#387261}
+.level{font-size:54px;letter-spacing:-3px;line-height:1.2;font-weight:650}
+.battery{display:flex;gap:14px;align-items:center;margin:10px 0 4px}
+.cell{height:23px;width:48px;padding:3px;border:2px solid #337459;border-radius:6px;position:relative}
+.cell:after{content:"";position:absolute;right:-6px;top:6px;background:#337459;width:3px;height:8px;border-radius:2px}
+.cell div{height:100%;background:#337459;border-radius:2px}
+.note{padding:13px;background:#fff3d9;color:#77460d;border-radius:12px;font-size:14px;margin-top:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.split div{padding:12px;background:#eff5ef;border-radius:12px}
+.split b{font-size:19px;display:block}
+svg{width:100%;display:block;margin:8px 0}
+summary{cursor:pointer;min-height:44px;font-weight:650;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:"＋"}details[open]>summary:after{content:"−"}
+details{padding:10px 18px}section details{padding:5px 0;margin:0;border:0;border-radius:0;border-top:1px solid #e5eae3}
+code{display:block;font:12px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;padding:8px 0;border-top:1px solid #e5eae3}
+code time{display:block;color:#516f64}
+@media(max-width:370px){main,nav{padding-inline:10px}section,details{padding:13px}.split b{font-size:16px}.row{font-size:14px}}
+.graphs{display:grid;gap:14px;margin-bottom:14px}
+.graphs section{min-width:0;margin:0}
+@media(min-width:700px){
+ main,nav{max-width:1160px;padding-inline:26px}
+ body>main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+ body>main>section:first-child,.graphs,body>main>details,body>main>small,section.history{grid-column:1/-1}
+ .graphs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .split{margin-top:10px}.split b{font-size:25px}
+ section{padding:22px}
+}
+@media(min-width:700px) and (max-height:560px){
+ .graphs{grid-template-columns:1fr}
+ .graphs section{display:grid;grid-template-columns:2fr 1fr;column-gap:22px}
+ .graphs h2{grid-column:1/-1}
+ .graphs svg{grid-column:1;grid-row:2/5}
+ .graphs .line{grid-column:1;grid-row:5}
+ .graphs p,.graphs small,.graphs .row{grid-column:2}
+}
+</style></head>
+{% macro clock(t) %}{{t.strftime('%-I:%M %p') if t else '—'}}{% endmacro %}
+{% macro stamp(t) %}{{t.strftime('%b %-d · %-I:%M %p') if t else '—'}}{% endmacro %}
+{% macro exact(t) %}{{t.strftime('%-I:%M:%S %p') if t else '—'}}{% endmacro %}
+<body>
+<header><nav><a href="/settings/">‹ Settings</a><a href="/settings/monitor">↻ Refresh</a></nav>
+<main><h1>Display Monitor</h1><p>{{stamp(now)}} · local time</p></main></header>
+<main>
+<section><div class="line"><span class="tag">Main display</span><small>{{latest.version if latest else 'No reports'}}</small></div>
+{% if samples %}{% set battery=samples[-1] %}
+<div class="battery"><span class="cell"><div style="width:{{battery.pct}}%"></div></span><span class="level">{{battery.pct}}%</span></div>
+<small>{{battery.source}} · {{stamp(battery.at)}}</small>
+{% else %}<p>No battery readings in the last 14 days.</p>{% endif %}
+<div class="split"><div><small>Last screen update</small><b>{{clock(last.paint) if last else '—'}}</b><small>{{last.paint.strftime('%a, %b %-d') if last else 'Unconfirmed'}}</small></div>
+<div><small>Next wake</small><b>{{clock(plan[0]) if plan else '—'}}</b><small>{{plan[0].strftime('%a, %b %-d') if plan else 'No future report'}}</small></div></div>
+{% if overdue %}<div class="note">A scheduled wake passed more than 10 minutes ago without a confirmed update.</div>{% endif %}
+{% if latest and not (latest.success and latest.paint) %}<div class="note">Latest session at {{stamp(latest.start)}} has no confirmed dashboard update.</div>{% endif %}
+{% if cache_issue %}<div class="note"><b>Offline copy unavailable</b><br>The display could not save the latest image for offline use. Check the last screen update above.</div>{% endif %}
+{% if not latest or (now-latest.start).total_seconds()>86400 %}<div class="note">No display session reported in the past 24 hours.</div>{% endif %}
+</section>
+<section><h2>Upcoming wakes</h2>
+{% for t in plan %}<div class="row"><span>{{t.strftime('%a, %b %-d')}}</span><b>{{clock(t)}}</b></div>{% else %}<p>No future timers reported.</p>{% endfor %}
+{% if planned_at %}<small>{{'Verified by display' if verified else 'Reported by display'}} · {{stamp(planned_at)}}</small>{% endif %}</section>
+{% if latest %}<section><h2>Latest session</h2>
+<div class="row">App started<b>{{stamp(latest.start)}}</b></div>
+<div class="row">Dashboard painted<b>{{exact(latest.paint)}}</b></div>
+<div class="row">Sleep requested<b>{{exact(latest.sleep)}}</b></div>
+<div class="row">Clock drift at wake<b>{{latest.drift or '—'}}</b></div>
+<div class="row">Prediction error<b>{{latest.error or '—'}}</b></div>
+<div class="row">Clock corrected<b>{{stamp(last_write)}}</b></div>
+</section>{% endif %}
+<div class="graphs"><section><h2>Battery history</h2>
+{% if samples %}
+<svg viewBox="0 0 320 122" role="img" aria-label="Recorded battery readings from zero to 100 percent">
+<path d="M10 10H310 M10 60H310 M10 110H310" stroke="#cedcd2" fill="none"/>
+{% for s in samples %}{% if loop.previtem is defined and (s.at-loop.previtem.at).total_seconds()<93600 %}
+<line x1="{{loop.previtem.x}}" y1="{{loop.previtem.y}}" x2="{{s.x}}" y2="{{s.y}}" stroke="{{'#b36b13' if s.pct>loop.previtem.pct else '#267359'}}" stroke-width="2.5"/>{% endif %}
+<circle cx="{{s.x}}" cy="{{s.y}}" r="2.6" fill="#174f42"/>{% endfor %}</svg>
+<div class="line"><small>{{since.strftime('%b %-d')}}</small><small>0–100%</small><small>Today</small></div>
+{% if baseline %}<p>Since {{stamp(baseline.at)}}<br><b>{{baseline.pct}}% → {{samples[-1].pct}}%</b></p>{% endif %}
+<small>{% if rate is not none %}Estimated drain {{rate}} percentage points per day since the current baseline.{% else %}A daily estimate needs at least 24 hours on battery and a measurable drop.{% endif %}</small>
+{% for at,reason in charges[:5] %}<div class="row">{{reason}}<b>{{stamp(at)}}</b></div>{% endfor %}
+{% else %}<small>No samples available.</small>{% endif %}</section>
+<section><h2>Clock drift history</h2>
+{% if drift %}
+<svg viewBox="0 0 320 122" role="img" aria-label="Absolute clock error recorded before correction">
+<path d="M10 10H310 M10 60H310 M10 110H310" stroke="#cedcd2" fill="none"/>
+{% for c in drift %}<line x1="{{c.x}}" y1="110" x2="{{c.x}}" y2="{{c.y}}" stroke="#80aaa4" stroke-width="3"/>
+<circle cx="{{c.x}}" cy="{{c.y}}" r="2.6" fill="#145b64"/>{% endfor %}</svg>
+<div class="line"><small>{{since.strftime('%b %-d')}}</small><small>0–{{scale}} min</small><small>Today</small></div>
+<p>Latest reading<br><b>{{drift[-1].drift}}</b></p>
+<small>Each bar shows the clock difference at wake, before any daily correction. This is separate from refresh timing.</small>
+{% else %}<small>No drift samples available.</small>{% endif %}
+</section></div>
+<section class="history"><h2>Refresh history</h2><p class="hint">Last 14 days · reported sessions only</p>
+{% for day,rows in history %}<details {{'open' if loop.first else ''}}><summary>{{day.strftime('%a, %b %-d')}} <small>{{rows|selectattr('paint')|selectattr('success')|list|length}} confirmed</small></summary>
+{% for c in rows %}<div class="row"><div>{{clock(c.start)}}<small>{{'Scheduled' if c.scheduled else 'Other wake' if c.scheduled is not none else 'Unknown wake'}}</small></div>
+<div><b>{{'Updated' if c.success and c.paint else 'Unconfirmed'}}</b><small>{{c.pct|string ~ '%' if c.pct is defined else '—'}} · {{c.drift or '—'}}</small></div></div>{% endfor %}</details>
+{% else %}<small>No sessions recorded.</small>{% endfor %}</section>
+<details><summary>Diagnostic log</summary><small>Latest 80 selected events · local time</small>
+{% for at,line in events %}<code><time>{{at.strftime('%b %-d · %H:%M:%S')}}</time>{{line}}</code>{% endfor %}</details>
+<small>Read-only. Refresh checks the server’s logs without waking the display. Battery levels are sampled during app activity.</small>
+</main></body></html>

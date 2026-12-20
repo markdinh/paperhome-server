@@ -1,0 +1,16 @@
+{
+  "demo_mode": true,
+  "location": "Demo household",
+  "weather": {
+    "temperature": 68, "high": 72, "low": 58,
+    "condition": "Sample weather", "icon": "cloud", "forecast": []
+  },
+  "events": [
+    {"title": "Visit the library", "offset": 1, "owner": "Person A"},
+    {"title": "Garden afternoon", "offset": 3, "owner": "Person B"},
+    {"title": "Dinner with friends", "offset": 5, "owner": "Shared"}
+  ],
+  "groceries": {
+    "Sample list": [{"name": "Apples", "done": false}, {"name": "Bread", "done": false}]
+  }
+}

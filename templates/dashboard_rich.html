@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PaperHome</title>
+<style>
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --blue: #0000ff;
+  --green: #008000;
+  --red: #ff0000;
+  --yellow: #ffff00;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 1440px;
+  height: 2560px;
+  background: white;
+  color: black;
+  font-family: "Liberation Sans", sans-serif;
+}
+body {
+  overflow: hidden;
+}
+.dashboard {
+  width: 1440px;
+  height: 2560px;
+  padding: 42px 42px 28px;
+  display: grid;
+  grid-template-rows: 388px 175px 760px 380px 1fr 44px;
+  gap: 18px;
+}
+.panel {
+  border: 3px solid black;
+  border-radius: 26px;
+  background: white;
+  overflow: hidden;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  align-items: stretch;
+}
+.hero-left {
+  padding: 28px 30px 26px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.household {
+  font-size: 25px;
+  letter-spacing: 5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.weekday {
+  margin: 8px 0 0;
+  font-size: 92px;
+  line-height: 0.95;
+  letter-spacing: -4px;
+}
+.date-label {
+  font-size: 34px;
+  margin-top: 10px;
+}
+.weather-now {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+.weather-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.temp {
+  font-size: 94px;
+  font-weight: 700;
+  letter-spacing: -4px;
+  line-height: 0.9;
+}
+.cond {
+  font-size: 28px;
+  font-weight: 700;
+}
+.hilo {
+  font-size: 27px;
+}
+.meta-row {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 24px;
+}
+.meta-pill {
+  border: 2px solid black;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: white;
+}
+.hero-art {
+  border-left: 3px solid black;
+  display: flex;
+  align-items: stretch;
+}
+.hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.forecast-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+}
+.forecast-card {
+  padding: 18px 18px 14px;
+  border-right: 2px solid black;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 6px;
+  background: white;
+}
+.forecast-card:last-child { border-right: none; }
+.forecast-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.forecast-day {
+  font-size: 30px;
+  font-weight: 700;
+}
+.forecast-temps {
+  font-size: 33px;
+  font-weight: 700;
+}
+.forecast-extra {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24px;
+}
+.forecast-extra span:last-child {
+  color: black;
+}
+
+.calendar-panel {
+  padding: 18px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.legend {
+  display: flex;
+  gap: 18px;
+  font-size: 23px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.person-a { background: var(--blue); }
+.person-b { background: var(--green); }
+.shared { background: var(--black); }
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: var(--green);
+  color: white;
+  border-radius: 14px 14px 0 0;
+  padding: 9px 0;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
+}
+.calendar-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat({{ calendar_weeks|default(5) }}, minmax(0, 1fr));
+  border: 2px solid black;
+  border-top: none;
+}
+.day {
+  border-right: 2px solid black;
+  border-bottom: 2px solid black;
+  padding: 4px 6px 4px 7px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.day:nth-child(7n) { border-right: none; }
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 29px;
+  margin-bottom: 2px;
+}
+.day-number {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  align-items: center;
+  font-size: 23px;
+  font-weight: 700;
+}
+.is-today .day-number {
+  background: var(--yellow);
+  border: 2px solid black;
+  border-radius: 50%;
+}
+.recurring-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.recurring-indicator .dot {
+  width: 9px;
+  height: 9px;
+}
+.calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 19px;
+  line-height: 20px;
+  height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.calendar-event span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calendar-more {
+  font-size: 18px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.empty {
+  background: white;
+}
+
+.agenda-panel {
+  padding: 18px 22px;
+}
+.panel-banner {
+  background: var(--green);
+  color: white;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  margin-bottom: 12px;
+}
+.panel-banner .banner-title {
+  font-size: 38px;
+  font-weight: 700;
+}
+.panel-banner .banner-sub {
+  font-size: 24px;
+}
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.upcoming-item {
+  display: grid;
+  grid-template-columns: 16px 160px 170px 1fr;
+  gap: 12px;
+  align-items: center;
+  font-size: 28px;
+  min-height: 40px;
+  padding: 2px 4px;
+}
+.upcoming-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.upcoming-time {
+  white-space: nowrap;
+}
+.upcoming-title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.today-chip {
+  background: var(--yellow);
+  padding: 4px 8px;
+  border-radius: 8px;
+  display: inline-block;
+}
+.agenda-note {
+  font-size: 22px;
+  margin-top: 8px;
+}
+
+.grocery-panel {
+  padding: 18px 22px 18px;
+  position: relative;
+  min-height: 0;
+}
+.grocery-header {
+  background: var(--yellow);
+  border-radius: 14px;
+  padding: 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.grocery-header .banner-title {
+  font-size: 38px;
+  font-weight: 700;
+}
+.grocery-header .banner-sub {
+  font-size: 24px;
+}
+.grocery-inner {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 20px;
+  min-height: 0;
+}
+.grocery-lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-content: start;
+}
+.store {
+  min-width: 0;
+}
+.store h3 {
+  margin: 0 0 10px;
+  font-size: 29px;
+  padding-bottom: 6px;
+  border-bottom: 4px solid var(--green);
+}
+.grocery-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 8px 0;
+}
+.checkbox {
+  width: 24px;
+  height: 24px;
+  border: 3px solid black;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.done .checkbox {
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+}
+.done .item-name {
+  text-decoration: line-through;
+}
+.item-name {
+  overflow-wrap: anywhere;
+}
+.empty-groceries {
+  font-size: 27px;
+  line-height: 1.35;
+  padding-top: 10px;
+}
+.side-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+}
+.qr-card {
+  border: 3px solid black;
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+}
+.qr-card img {
+  width: 160px;
+  height: 160px;
+  display: block;
+  margin: 0 auto 10px;
+}
+.qr-card h4 {
+  margin: 0 0 6px;
+  font-size: 23px;
+}
+.qr-card p {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.botanical-card {
+  border: 3px solid black;
+  border-radius: 18px;
+  padding: 8px;
+  text-align: center;
+}
+.botanical-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22px;
+  padding: 0 4px;
+}
+
+.weather-icon {
+  width: 64px;
+  height: 64px;
+}
+.weather-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* PaperHome v0.7A rendering fixes */
+
+.dashboard {
+  grid-template-rows:
+    440px
+    160px
+    760px
+    auto
+    minmax(0, 1fr)
+    38px;
+  gap: 16px;
+}
+
+.hero {
+  grid-template-columns: 46% 54%;
+  min-height: 0;
+}
+
+.hero-left {
+  min-width: 0;
+  padding: 22px 24px;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.household {
+  font-size: 24px;
+  color: var(--green);
+}
+
+.weekday {
+  font-family: "Liberation Serif", serif;
+  font-size: 82px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -3px;
+}
+
+.date-label {
+  font-size: 32px;
+  margin-top: 5px;
+}
+
+.weather-now {
+  margin-top: 4px;
+  gap: 12px;
+  align-items: center;
+}
+
+.weather-main {
+  gap: 5px;
+}
+
+.temp {
+  font-size: 76px;
+  line-height: 1;
+}
+
+.cond {
+  font-size: 25px;
+}
+
+.hilo {
+  font-size: 25px;
+}
+
+.meta-row {
+  gap: 10px;
+  font-size: 21px;
+}
+
+.meta-pill {
+  border: none;
+  padding: 3px 0;
+}
+
+.hero-art {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hero-art img {
+  object-fit: cover;
+}
+
+.forecast-card {
+  padding: 12px 20px;
+  gap: 3px;
+}
+
+.forecast-day {
+  text-transform: uppercase;
+  font-size: 27px;
+}
+
+.forecast-extra {
+  font-size: 23px;
+}
+
+.calendar-grid {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.section-title {
+  font-family: "Liberation Serif", serif;
+  font-size: 46px;
+}
+
+.agenda-panel {
+  padding: 16px 22px;
+  min-height: 0;
+}
+
+.upcoming-list {
+  gap: 3px;
+}
+
+.upcoming-item {
+  min-height: 35px;
+  font-size: 27px;
+  grid-template-columns:
+    16px 175px 175px minmax(0, 1fr);
+}
+
+.agenda-note {
+  font-size: 21px;
+  margin-top: 4px;
+}
+
+.grocery-inner {
+  grid-template-columns: minmax(0, 1fr) 240px;
+}
+
+.grocery-panel {
+  min-height: 0;
+}
+
+.qr-card {
+  border: 2px dashed black;
+  padding: 12px;
+}
+
+.botanical-card {
+  border: none;
+}
+
+.footer {
+  font-size: 21px;
+}
+/* Artwork pack v0.7B */
+.hero-art { border-left: none; background: white; align-items: center; padding: 8px; }
+.hero-art img { object-fit: contain; }
+.botanical-card img { object-fit: contain; }
+</style>
+</head>
+<body>
+
+{% macro weather_icon(kind, size=72) %}
+<div class="weather-icon" style="width:{{ size }}px;height:{{ size }}px">
+<svg viewBox="0 0 100 100">
+  {% if kind == 'sun' %}
+  <circle cx="50" cy="50" r="23" fill="#ffff00" stroke="black" stroke-width="3"/>
+  <g stroke="black" stroke-width="4" stroke-linecap="round">
+    <path d="M50 8V19 M50 81V92 M8 50H19 M81 50H92 M20 20L28 28 M72 72L80 80 M20 80L28 72 M72 28L80 20"/>
+  </g>
+  {% elif kind == 'rain' %}
+  <path d="M20 57 Q8 40 27 31 Q35 8 59 23 Q84 17 87 41 Q99 58 78 63 H26Z"
+        fill="white" stroke="black" stroke-width="4"/>
+  <path d="M30 72L23 90 M52 72L45 90 M74 72L67 90"
+        stroke="#0000ff" stroke-width="7"/>
+  {% else %}
+  <circle cx="67" cy="30" r="22" fill="#ffff00" stroke="black" stroke-width="3"/>
+  <path d="M20 67 Q7 50 26 40 Q35 18 55 33 Q80 27 85 48 Q98 67 76 73 H25Z"
+        fill="white" stroke="black" stroke-width="4"/>
+  {% endif %}
+</svg>
+</div>
+{% endmacro %}
+
+<main class="dashboard">
+
+<section class="panel hero">
+  <div class="hero-left">
+    <div>
+      <div class="household">{{ household }}</div>
+      <div class="weekday">{{ weekday }}</div>
+      <div class="date-label">{{ date_label }}</div>
+    </div>
+
+    <div class="weather-now">
+      <div class="weather-main">
+        <div class="temp">{{ weather.temperature }}°</div>
+        <div class="cond">{{ weather.condition }} · {{ location }}</div>
+        <div class="hilo">H {{ weather.high }}° / L {{ weather.low }}°</div>
+        <div class="meta-row">
+          <span class="meta-pill">Wind {{ weather.wind_speed|default('—') }} {{ weather.wind_speed_unit|default('') }}</span>
+          <span class="meta-pill">Humidity {{ weather.humidity|default('—') }}%</span>
+        </div>
+      </div>
+      {{ weather_icon(weather.icon|default('cloud'), 84) }}
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <img src="{{ hero_scene }}" alt="Coastal illustration">
+  </div>
+</section>
+
+<section class="panel forecast-strip">
+  {% for day in weather.forecast[:4] %}
+  <div class="forecast-card">
+    <div class="forecast-top">
+      <span class="forecast-day">{{ day.day }}</span>
+      {{ weather_icon(day.icon, 56) }}
+    </div>
+    <div class="forecast-temps">{{ day.high }}° / {{ day.low }}°</div>
+    <div class="forecast-extra">
+      <span>{{ day.rain if day.rain is not none else '—' }}% rain</span>
+      
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel calendar-panel">
+  <div class="calendar-heading">
+    <div class="section-title">{{ month_label }}</div>
+    <div class="legend">
+      <span><i class="dot person-a"></i>Person A</span>
+      <span><i class="dot person-b"></i>Person B</span>
+      <span><i class="dot shared"></i>Shared</span>
+    </div>
+  </div>
+
+  <div class="calendar-weekdays">
+    {% for label in ['SUN','MON','TUE','WED','THU','FRI','SAT'] %}
+    <div>{{ label }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="calendar-grid">
+    {% for day in calendar_days %}
+    <div class="day {{ 'is-today' if day.today else '' }} {{ 'empty' if not day.number else '' }}">
+      {% if day.number %}
+      <div class="day-header">
+        <span class="day-number">{{ day.number }}</span>
+        {% if day.recurring_count %}
+        <div class="recurring-indicator">
+          {% for owner in day.recurring_owners %}
+          <i class="dot {{ owner|lower|replace(" ", "-") }}"></i>
+          {% endfor %}
+          <span>↻{{ day.recurring_count }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% for event in day.events %}
+      <div class="calendar-event">
+        <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+        <span>{{ event.title }}</span>
+      </div>
+      {% endfor %}
+      {% if day.hidden_count %}
+      <div class="calendar-more">+{{ day.hidden_count }} more</div>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel agenda-panel">
+  <div class="panel-banner">
+    <div class="banner-title">Coming Up</div>
+    <div class="banner-sub">Next {{ calendar_lookahead }} days</div>
+  </div>
+
+  <div class="upcoming-list">
+    {% for event in upcoming_events %}
+    <div class="upcoming-item">
+      <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+      <div class="upcoming-label">
+        {% if event.is_today %}
+        <span class="today-chip">{{ event.label }}</span>
+        {% else %}
+        {{ event.label }}
+        {% endif %}
+      </div>
+      <div class="upcoming-time">{{ event.time }}</div>
+      <div class="upcoming-title">{{ event.title }}</div>
+    </div>
+    {% else %}
+    <div class="agenda-note">
+      {{ 'Nothing scheduled' if calendar_ready else 'Calendar data not yet available' }}
+    </div>
+    {% endfor %}
+
+    {% if agenda_hidden_count %}
+    <div class="agenda-note">+ {{ agenda_hidden_count }} more upcoming appointments</div>
+    {% endif %}
+    {% if calendar_errors %}
+    <div class="agenda-note">Some calendars could not sync. Cached data shown.</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel grocery-panel">
+  <div class="grocery-header">
+    <div class="banner-title">Groceries</div>
+    <div class="banner-sub">{{ grocery_count }} items to buy</div>
+  </div>
+
+  <div class="grocery-inner">
+    <div>
+      {% if groceries %}
+      <div class="grocery-lists">
+        {% for store, items in groceries.items() %}
+        <div class="store">
+          <h3>{{ store }}</h3>
+          {% for item in items[:10] %}
+          <div class="grocery-item {{ 'done' if item.done else '' }}">
+            <span class="checkbox">{{ '✓' if item.done else '' }}</span>
+            <span class="item-name">{{ item.name }}</span>
+          </div>
+          {% endfor %}
+          {% if items|length > 10 %}
+          <div class="grocery-item">+ {{ items|length - 10 }} more</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-groceries">
+        Grocery source still to be finalized.<br>
+        This panel is ready for Apple Reminders, Home Assistant to-do lists,
+        or another shared list source after configuration.
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="side-rail">
+      <div class="qr-card">
+        
+        <h4>Grocery link</h4>
+        <p>QR code not configured</p>
+      </div>
+
+      <div class="botanical-card">
+        <img src="{{ botanical_scene }}" alt="Botanical illustration">
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>PaperHome · {{ location }}</span>
+  <span>Updated {{ updated }}</span>
+</footer>
+
+</main>
+</body>
+</html>
