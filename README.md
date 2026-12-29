@@ -2,7 +2,7 @@
 
 A self-hosted dashboard renderer and backend for Samsung E-Paper displays, built with FastAPI, Jinja2, Playwright/Chromium and Pillow. Companion app: [PaperHome](https://github.com/markdinh/paperhome).
 
-**Server 2.5.0.** This repository is now the single codebase for both the public demo and the maintainer's own installation: household settings live outside the repository (see *Configuration*). Private data, original artwork binaries, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
+**Server 2.5.0** ([release notes](https://github.com/markdinh/paperhome-server/releases/tag/v2.5.0)). This repository is the single codebase for both the public demo and the maintainer's own installation, which runs this exact code in daily use on two displays. Household settings live outside the repository (see *Configuration*). Pairs with PaperHome client 0.4.19. Private data, original artwork binaries, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
 
 ## Features
 
