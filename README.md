@@ -2,14 +2,16 @@
 
 A self-hosted dashboard renderer and backend for Samsung E-Paper displays, built with FastAPI, Jinja2, Playwright/Chromium and Pillow. Companion app: [PaperHome](https://github.com/markdinh/paperhome).
 
-**Source preview v0.1.0-preview, based on server 2.4.0.** This is a privacy-focused portable adaptation, not a binary-identical deployment. The original household configuration, private data, original artwork binaries, credentials, logs, and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
+**Server 2.5.0.** This repository is now the single codebase for both the public demo and the maintainer's own installation: household settings live outside the repository (see *Configuration*). Private data, original artwork binaries, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
 
 ## Features
 
 - Portrait 1440×2560 and landscape 2560×1440 rendering, guest layouts, daily editions, theme rotation and typography controls.
 - Optional Google Calendar (read-only scopes), Home Assistant weather and to-do entities.
 - Solar or fixed wake scheduling and display protocol with HTTP Date and upcoming wake headers.
-- Optional manual render requests, battery/clock telemetry viewer, and separately hosted guest shopping service.
+- Optional manual render requests and a separately hosted guest shopping service.
+- Display Monitor for one or two panels: battery comparison and recharge projection, clock drift, refresh reliability, image previews, data freshness, rendering efficiency and server resources.
+- Batched or per-message display diagnostics (client 0.4.19+ batches), optional per-display package rollout host (`deploy/panel_host.py`).
 - No accounts, real weather, guest details, external photo fetching or RSS requests are required for the demo.
 
 ## Quick start (Linux, Debian-style example)
@@ -32,6 +34,22 @@ The setup script creates fresh local data, a random admin password, a neutral ar
 Set `demo_mode` to false, replace the fictional location, clear example weather/list/events and configure your integrations before using live data. In particular, the example weather values are not a forecast and should never be treated as up-to-date weather.
 
 To test from a display, set `PAPERHOME_DISPLAY_IPS` to the display's exact LAN IP, set the correct time zone and coordinates in your local `.env`, source the same environment before **all** processes, then bind the backend to its trusted LAN interface. Restrict access with your firewall. The device can use port 8080 for both image and diagnostic endpoints. Configure the companion application with both ports set to 8080. On the client select its own signed WGT and follow its deployment instructions.
+
+## Configuration
+
+Site settings are read from, highest priority first: `PAPERHOME_*` environment variables (`examples/runtime.env`), `data/private/installation.local.json`, then `examples/installation.example.json`. Copy the example to `data/private/installation.local.json` for a real installation; `data/` is ignored by Git.
+
+| Key | Purpose |
+| --- | --- |
+| `display`, `second_display`, `network` | Display IPs allowed to fetch images and send diagnostics; they must be inside `network`. |
+| `guest_network` | Optional subnet allowed to open guest images 3 and 4 without signing in. Empty by default. |
+| `coordinates`, `timezone` | Solar schedule and local time (`timezone` comes from `shopping/public.local.json` when present). |
+| `owners`, `location`, `dashboard`, `local_shop`, `public_shop` | Calendar owner labels, place name and service origins. |
+| `local_feeds`, `local_region_label`, `guest_defaults` | Optional local news feeds (`{"Label": "https://..."}`), their headline label, and defaults for unsaved guest settings. |
+| `scene_aliases` | Optional mapping of guest scene names saved by older versions to current names. |
+| `tides` | Optional NOAA tide panel: `{"station": "...", "title": "...", "name": "...", "area": "...", "link": "https://..."}`. Omitted when absent. |
+
+Optional files in `data/private/`: `favorites.json` (edited in Settings), `dining-extra.json` (extra static dining rows) and `dining_source.py` (a module with `nearby()` returning extra rows, run at most daily). Only install code you trust there.
 
 ## File and protocol overview
 
@@ -66,7 +84,7 @@ The original full artwork packs and font binaries were not in the review archive
 Run `tools/sync.py` periodically using your scheduler, e.g. at each hour and ten minutes before configured display wake times. All commands must share the same local environment and working paths. The server default wake slots are 06:10, 12:10, 18:10 in the configured time zone. The solar calculation uses configured coordinates; UTC and 0°, 0° are neutral demo defaults, not the owner's location. Configure time zone and coordinates for your installation. High-latitude solar behavior may require a fixed schedule.
 
 - GET/HEAD `/display/selected.png`: image, with Date, no-store and optional `X-PaperHome-Wakes` schedule on query `schedule=1`.
-- GET `/diagnostic`: acknowledges messages from configured displays; no storage by default. To enable local monitor history set `PAPERHOME_STORE_DIAGNOSTICS=1`, restrict access, and configure log rotation.
+- GET `/diagnostic` (legacy, one event per request; answers 200) and POST `/diagnostic-batch` (JSON array of 1–24 timestamped lines; answers 204): accepted only from configured displays; no storage by default. To enable local monitor history set `PAPERHOME_STORE_DIAGNOSTICS=1`, restrict access, and configure log rotation. Production installs can instead use `deploy/panel_host.py` on a separate port.
 - GET/POST `/display/manual`: allowed display IP only, disabled by default; settings can enable a rate-limited token challenge and shared render lock.
 - GET `/health`: readiness signal only.
 - Admin preview and Settings require Basic authentication.
@@ -78,11 +96,10 @@ The Tizen client uses plain HTTP; treat display traffic as private and limit it 
 ## Validation
 
 ```sh
-python -m unittest discover -s tests -v
+PYTHONPATH=app python -m unittest discover -s tests -v
 python tools/sync.py
-python -m unittest discover -s tests -v
 ```
 
-Use a new demo directory for validation, not a production installation. The tests check access control, basic configuration, template parsing and wake-plan structure. Full rendering requires Chromium and the dependencies above. Actual Tizen firmware, hardware power management, OAuth, Home Assistant, live feeds, and the guest shopping deployment require separate integration testing. Deployment scripts, original systemd units and existing artwork packs are intentionally not reconstructed from private production files.
+Use a new demo directory (after `tools/setup.py`) for validation, not a production installation. The tests cover access control, configuration, diagnostics, manual refresh, monitor statistics, guest and shopping flows, scheduling and template parsing; the font test is skipped unless font binaries are installed locally. Full rendering requires Chromium and the dependencies above. Actual Tizen firmware, hardware power management, OAuth, Home Assistant, live feeds, and the guest shopping deployment require separate integration testing. `deploy/` contains example systemd units, cron entries, logrotate policy and install helpers for an installation under `/opt/paperhome`; review paths, accounts and addresses before using them. Existing artwork packs are not redistributed.
 
 MIT license. Third-party SDKs, fonts, services and artwork retain their respective license terms.

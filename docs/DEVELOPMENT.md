@@ -24,11 +24,13 @@ The admin password is in `data/private/admin-password`. Sign in as `admin` at `h
 ## 2. Tests
 
 ```sh
-python -m unittest discover -s tests -v                    # public suite
+# in a fresh demo copy after tools/setup.py
+PYTHONPATH=app python -m unittest discover -s tests -v
+PAPERHOME_CHROMIUM=/path/to/chromium python tools/sync.py   # renders all four images
 ```
 
-- **[reported]** The public tree has a small suite (`tests/test_preview.py`). The Codex session on 2026-12-28 reported 4/4 passing in a clean temporary checkout, plus all four renders.
-- **[reported]** The private 2.5.0 tree has about 20 test modules (72 tests passing at the 2.5.0 deploy), run with `PYTHONPATH=app python -m unittest discover -s tests`. Porting them with synthetic fixtures is part of the migration.
+- **[verified 2026-12-29]** 84 tests, all passing; 1 skipped (font binaries not installed). Run in a clean export (`git ls-files -co --exclude-standard`) after `tools/setup.py`, Python 3.12, macOS. `tools/sync.py` rendered all four demo images with local Chrome.
+- **Household comparison (maintainers):** copy the household config from the private workspace into a scratch copy of this tree with a copy of production data, render with `PAPERHOME_MANUAL_RENDER=1 python app/render.py`, and compare with the private code's output. On 2026-12-29 all four images were pixel-identical.
 - Not covered by tests: real Tizen firmware, hardware wake and power, Google OAuth, Home Assistant, live feeds, the shopping deployment. Say so when reporting results.
 
 ## 3. Private configuration (maintainers) [planned layout, folders created 2026-12-28]
