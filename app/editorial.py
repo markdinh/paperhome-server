@@ -19,12 +19,26 @@ def photo_shading(image):
     return {"top": shade(0, 30), "bottom": shade(105, 160)}
 
 
-def evening_photo(today):
+def evening_photo(today, *, paired=False):
     """Reuse the guest image locally. Never delay a wake for a network fetch."""
     try:
-        from PIL import Image
         from daily_photo import cached
-        photo = cached(today, portrait=True)
+        if paired:
+            from evening_pair import get
+            photo = get(today, False)
+            if photo:
+                result = shaded_portrait(photo)
+                if result:
+                    return result
+        return shaded_portrait(cached(today, portrait=True))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def shaded_portrait(photo):
+    """Apply the guest layout's contrast treatment to the selected artwork."""
+    try:
+        from PIL import Image
         if (not photo or not photo.get("credit")
                 or not photo["image"].startswith("data:image/jpeg;base64,")):
             return None
@@ -102,7 +116,7 @@ def countdown(events, today):
     return None
 
 
-def portrait_context(data, now, night):
+def portrait_context(data, now, night, photo_source=None):
     period = "evening" if night else "morning" if now.hour < 12 else "afternoon"
     today = now.date()
     tomorrow = today + timedelta(days=1)
@@ -142,7 +156,7 @@ def portrait_context(data, now, night):
         elif not next_day and not later:
             height += 100
     height += {"minimal": -120, "balanced": 0, "prominent": 100}[data["artwork_prominence"]]
-    return dict(photo=evening_photo(today) if night else None, week=week, forecast=forecast, period=period, date=today, remaining=remaining, horizon=horizon,
+    return dict(photo=(photo_source or evening_photo)(today) if night else None, week=week, forecast=forecast, period=period, date=today, remaining=remaining, horizon=horizon,
                 tomorrow=next_day, high=forecast.get("high"), low=forecast.get("low"), later=later,
                 first=first,
                 groceries=groceries, height=height)

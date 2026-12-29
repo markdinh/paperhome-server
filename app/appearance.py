@@ -25,6 +25,13 @@ def mutation_lock():
 @router.get('/config')
 def config(_=Depends(authenticate)):
     themes=registry(); p=prefs()
+    from evening_pair import get
+    credits=[]
+    for wide in (False,True):
+        photo=get(datetime.now(TZ).date(),wide)
+        if photo:
+            credits.append(dict(layout='Landscape' if wide else 'Portrait',credit=photo['credit'],
+                caption=photo['caption'],source=photo['source']))
     try: weather=json.loads(CACHE.read_text()).get('weather',{})
     except (OSError,ValueError): weather={}
     from solar_plan import boundaries
@@ -32,7 +39,7 @@ def config(_=Depends(authenticate)):
     active=choose(p,themes,now,weather)
     rise,setting=boundaries(now.date())
     daylight=dict(sunrise=rise.strftime('%-I:%M %p'),sunset=setting.strftime('%-I:%M %p'))
-    return JSONResponse({'preferences':p,'themes':list(themes.values()),'active':active,'daylight':daylight},headers={'Cache-Control':'no-store'})
+    return JSONResponse({'preferences':p,'evening_credits':credits,'themes':list(themes.values()),'active':active,'daylight':daylight},headers={'Cache-Control':'no-store'})
 
 @router.post('/config')
 async def save(request:Request,_=Depends(authenticate)):

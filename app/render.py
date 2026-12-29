@@ -1,6 +1,7 @@
 """Run the existing renderer, then publish the unquantized Chromium image."""
 from pathlib import Path
 import fcntl
+import time, resource, json
 import subprocess, sys, os, tempfile, shutil
 from PIL import Image
 BASE=Path(__file__).resolve().parents[1]
@@ -18,13 +19,41 @@ def main():
     OUT.mkdir(exist_ok=True)
     with (OUT / ".render.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        from render_cooldown import pending, remaining
+        began = time.monotonic()
+        main_only = os.getenv('PAPERHOME_MAIN_ONLY') == '1'
+        images = [OUT/f'display{i}.png' for i in range(1,5)]
+        def stamps():
+            return [p.stat().st_mtime_ns if p.exists() else 0 for p in images]
+        before = stamps()
+        manual = os.getenv("PAPERHOME_MANUAL_RENDER") == "1"
+        # Manual jobs already checked under sync.lock before syncing sources.
+        if not manual and (delay := remaining(OUT, numbers=(1,2) if main_only else (1,2,3,4))):
+            pending(OUT).touch()
+            print(f"Render queued during shared cooldown ({delay:.1f}s remaining).", flush=True)
+            return
         with tempfile.TemporaryDirectory(prefix=".render-state-", dir=OUT) as temp:
             from render_status import track
             with track(OUT,"home"):
                 render(Path(temp) / "fingerprint")
-        # Even an unchanged home dashboard can have new guest content.
-        from guest_refresh import refresh_locked
-        refresh_locked(scheduled=True)
+        # Do not consume a pending full publication on a main-only request.
+        if not main_only:
+            from guest_refresh import refresh_locked
+            refresh_locked(scheduled=True, force=manual)
+            pending(OUT).unlink(missing_ok=True)
+        after = stamps()
+        usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        record = dict(trigger=os.getenv("PAPERHOME_TRIGGER","scheduled-or-admin"),
+                      time=time.time(), elapsed_ms=round((time.monotonic()-began)*1000),
+                      child_peak_kib=usage.ru_maxrss, main=before[:2]!=after[:2],
+                      guest=before[2:]!=after[2:])
+        try:
+            with (OUT/".render-metrics.jsonl").open("a") as log:
+                log.write(json.dumps(record)+"\n")
+            if (OUT/".render-metrics.jsonl").stat().st_size>262144:
+                (OUT/".render-metrics.jsonl").replace(OUT/".render-metrics.old")
+        except OSError as exc:
+            print("Metrics unavailable",type(exc).__name__,flush=True)
 
 
 def render(candidate):

@@ -66,21 +66,80 @@ button:disabled { opacity: .5; cursor: wait; }
 .check-row { padding: 9px 0; border-bottom: 1px solid #eee; }
 .check-row label { display: inline; margin-left: 8px; font-weight: 400; }
 section[hidden] { display: none; }
-</style>
-</head>
-<body>
-<header>
-  <h1>PaperHome</h1>
-  <p>Household e-paper dashboard &middot; v__VERSION__</p>
-</header>
-<main>
-<nav id="tabs"><a class="button" href="/settings/monitor">Display Monitor</a></nav>
+:root{--ink:#182e2e;--green:#136452;--hair:#e1e6e1;--sub:#526560}
+body{background:#f5f6f3;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:750px;padding:36px 24px 68px}
+header{background:none;color:inherit;padding:0;margin:0 0 26px}
+header h1{font-size:34px;letter-spacing:-1.1px;outline:none}
+#back{font-weight:550;display:inline-flex;align-items:center;min-height:44px}
+[hidden],.status:empty{display:none!important}
+a{color:var(--green);text-decoration:none}
+nav{display:block}
+nav h2{margin:26px 16px 8px;font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.085em;font-weight:600}
+.group,.fold,.card,section>.row{background:white;border-radius:17px;border:1px solid #e7ebe6;overflow-wrap:anywhere;margin-bottom:16px}
+.row,summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:13px 18px;color:var(--ink);font-weight:520;cursor:pointer}
+.row small{color:var(--sub);margin-left:auto;font-size:14px;font-weight:400;max-width:50%;text-align:right}
+.row:after,summary:after{content:"";width:7px;height:7px;flex:none;transform:rotate(-45deg);border:solid #88968f;border-width:0 1.8px 1.8px 0}
+summary:after{margin-left:auto}
+details[open]>summary:after{transform:rotate(45deg)}
+summary::-webkit-details-marker{display:none}
+.group .row+.row,details+details{border-top:1px solid var(--hair)}
+.row:hover,summary:hover{background:#f2f7f3;border-radius:14px}
+.card{padding:23px}
+.card .card,.fold .card{padding:0;border:0;margin:12px 0}
+details{padding:0 18px}
+details>summary{margin:0 -18px;list-style:none}
+details[open]{padding-bottom:18px}
+.card details{margin:12px 0;background:#f6f8f5;border:0;border-radius:12px}
+details .card{background:transparent}
+h2{font-size:21px;letter-spacing:-.4px}
+h3{margin:24px 0 12px}
+p,.muted{color:var(--sub);line-height:1.5}
+label{font-weight:520}
+button,.button{min-height:44px;border:0;background:var(--green);border-radius:11px;line-height:1.3;font-weight:560}
+button+button{margin-left:4px}
+.button,#shopRotate,#typeReset{background:#e9f1ec;color:var(--green)}
+input:not([type=checkbox]),select{border-radius:10px;border-color:#d8dfd9;font-size:16px;color:var(--ink);min-height:44px;min-width:0;max-width:100%}
+input{accent-color:var(--green)}
+.status{font-size:14px;line-height:1.5;border-radius:12px}
+.sync{text-align:center;margin:27px 0}
+.sync .actions{justify-content:center;margin-top:14px}
+.sync pre{text-align:left;font-size:13px}
+#sync_status{font-size:14px}
+#ap_themes{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
+#ap_themes>*{min-width:0}
+#ap_themes button{padding:9px;font-size:14px}
+fieldset{min-width:0}
+:focus-visible{outline:3px solid #178269;outline-offset:3px}
+@media(max-width:550px){
+ main{padding:20px 15px 44px}
+ header{margin-bottom:16px}
+ header h1{font-size:31px}
+ .card{padding:16px}
+ .row,summary{padding:13px 14px;gap:9px}
+ .row small{font-size:13px;max-width:42%}
+ .sync .actions>*{width:100%}
+ .card details{padding-inline:12px}
+ .card details summary{margin-inline:-12px}
+ #typography #typeControls .pair,#typography #typeControls .ranges{grid-template-columns:minmax(0,1fr)}
+ #typeSample{overflow:hidden}
+}
+#pageName:focus{outline:none}
+#panelLinks .row:first-child:not([hidden]),#monitorFallback[hidden]+a{border-top:0}
+@media(max-width:550px){nav h2{margin-top:19px}#tabs .row{min-height:51px}.sync{margin-top:18px}}
 
-<section id="homeassistant">
-<div class="card">
-  <h2>Data synchronization</h2>
-  <p class="muted" id="sync_status">
-    Checking synchronization status...
+</style></head><body><main>
+<header><a href="#home" id="back" hidden>‹ Settings</a><h1 tabindex="-1" id="pageName">PaperHome</h1></header>
+ <nav id="tabs" aria-label="Settings"><h2>Displays</h2><div class="group" id="panelLinks"><a class="row" id="monitorFallback" href="/settings/monitor">Display Monitor</a><a class="row" href="#layouts"><span>Display layouts</span><small></small></a>
+</div><h2>Personalization</h2><div class="group"><a class="row" href="#appearance"><span>Appearance</span><small id="themeName"></small></a>
+<a class="row" href="#calendars"><span>Calendars &amp; Shopping</span><small></small></a>
+<a class="row" href="#guest"><span>Guest Suite</span><small id="staySummary"></small></a>
+</div><h2>System</h2><div class="group"><a class="row" href="#displays"><span>Refresh Schedule</span><small id="wakeName"></small></a>
+<a class="row" href="#homeassistant"><span>Connections</span><small></small></a>
+<a class="row" href="#advanced"><span>Advanced</span><small></small></a>
+<a class="row" href="#system"><span>About PaperHome</span><small>v__VERSION__</small></a>
+</div><div class="sync">  <p class="muted" id="sync_status">
+    Checking last sync…
   </p>
   <div class="actions">
     <button id="sync_button" onclick="syncNow()">
@@ -91,11 +150,10 @@ section[hidden] { display: none; }
   </div>
   <pre id="sync_output" class="status"
        style="white-space:pre-wrap"></pre>
-</div>
-
+</div></nav><section id="homeassistant" hidden><a class="row" href="#accounts"><span>Google Calendar</span><small></small></a>
   <div class="card">
     <h2>Home Assistant</h2>
-    <p class="muted">Connect your household data gateway.</p>
+    <p class="muted">Test the connection to choose weather and grocery lists.</p>
 
     <label for="ha_url">Home Assistant URL</label>
     <input id="ha_url" placeholder="http://homeassistant.local:8123">
@@ -130,11 +188,21 @@ section[hidden] { display: none; }
     </div>
   </div>
 </section>
+<section id="accounts" hidden>  <div class="card">
+    <h2>Connected Google accounts</h2>
+    <div id="google_accounts"></div>
 
+    <div class="actions">
+      <button onclick="connectGoogle()">
+        Connect Google account
+      </button>
+      <button onclick="discoverGoogle()">
+        Discover calendars
+      </button>
+    </div>
+  </div>
 
-<section id="calendars" hidden>
-
-  <div class="card">
+<details class="fold"><summary>Google credentials</summary>  <div class="card">
     <h2>Google Calendar</h2>
     <p class="muted">
       Read-only access to your household calendars.
@@ -164,31 +232,18 @@ section[hidden] { display: none; }
       </button>
     </div>
 
+</div></details>
     <p id="google_status" class="status">
       Not configured
     </p>
-  </div>
-
-  <div class="card">
-    <h2>Connected Google accounts</h2>
-    <div id="google_accounts"></div>
-
-    <div class="actions">
-      <button onclick="connectGoogle()">
-        Connect Google account
-      </button>
-      <button onclick="discoverGoogle()">
-        Discover calendars
-      </button>
-    </div>
-  </div>
-
+</section>
+<section id="calendars" hidden><a class="row" href="#accounts"><span>Google accounts</span><small></small></a>
+<a class="row" href="#homeassistant"><span>Shopping lists &amp; weather</span><small>Home Assistant</small></a>
   <div class="card">
     <h2>Calendars to display</h2>
-    <div id="google_calendars"></div>
+    <button type="button" onclick="discoverGoogle()">Load calendars</button><p role="status" id="calendarNotice"></p><div id="google_calendars"></div>
 
-    <h3>Coming Up preferences</h3>
-
+<details class="fold"><summary>Upcoming events</summary>
     <label>Look ahead</label>
     <select id="calendar_lookahead">
       <option value="7">7 days</option>
@@ -213,15 +268,14 @@ section[hidden] { display: none; }
       </label>
     </div>
 
+</details>
     <div class="actions">
       <button onclick="saveCalendarSelection()">
         Save calendar preferences
       </button>
     </div>
   </div>
-
-
-<div class="card">
+<details class="fold"><summary>Four-week calendar &amp; recurring events</summary><div class="card">
   <h2>Monthly calendar preferences</h2>
 
   <div class="check-row">
@@ -263,34 +317,81 @@ section[hidden] { display: none; }
 
   <p id="display_preferences_status" class="status"></p>
 </div>
+</details>
 </section>
-
-
-<section id="appearance" hidden>
-<div class="card">
-<h2>Appearance &amp; themes</h2><a href="#typography">Jump to typography</a><p class="muted">Choose a theme family independently of the weather scene. Only installed themes can rotate.</p>
-<p id="ap_active" class="status">Loading...</p><div id="ap_themes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px"></div>
-<label for="ap_fixed">Fixed theme</label><select id="ap_fixed"></select>
-<label for="ap_mode">Theme selection</label><select id="ap_mode"><option value="rotate">Rotate selected themes</option><option value="fixed">Fixed theme</option></select>
-<label for="ap_interval">Rotation frequency</label><select id="ap_interval"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
-<label for="ap_order">Rotation order</label><select id="ap_order"><option value="sequential">In order</option><option value="shuffle">Shuffled cycle (no consecutive repeats)</option></select>
-<label for="ap_weekday">Weekly rotation day</label><select id="ap_weekday"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select>
-<h3>Weather and nighttime artwork</h3>
-<label for="ap_scene">Scene selection</label><select id="ap_scene"><option value="weather_time">Match weather and time of day</option><option value="weather">Match weather only</option><option value="fixed">Fixed scene</option><option value="random">Random scene (stable for the day)</option></select>
-<label for="ap_fixed_scene">Fixed scene</label><select id="ap_fixed_scene"><option value="sunny">Sunny</option><option value="foggy">Foggy / cloudy</option><option value="rainy">Rainy</option><option value="night">Night</option></select>
-<label for="ap_daylight">Daylight determination</label>
-<select id="ap_daylight"><option value="automatic">Automatic — Local sunrise and sunset</option><option value="manual">Manual — Custom night hours</option></select>
-<p class="muted" id="ap_sun"></p>
-<div id="ap_hours" hidden>
-<label for="ap_night_start">Night starts (local time)</label><input type="time" id="ap_night_start">
-<label for="ap_night_end">Night ends (local time)</label><input type="time" id="ap_night_end">
-</div>
-<p class="muted">Rain and storms take precedence over nighttime scenes. If a theme has no nighttime scene, its cloudy scene is used. Themes and scenes change only when an image is rendered.</p>
-<h3>Layout</h3><label for="ap_prominence">Decorative artwork prominence</label><select id="ap_prominence"><option value="minimal">Minimal</option><option value="balanced">Balanced</option><option value="prominent">Prominent</option></select>
-<div class="check-row"><input type="checkbox" id="ap_adaptive"><label for="ap_adaptive">Adapt grocery artwork and columns to content (overflow protection always on)</label></div>
-<div class="actions"><button id="ap_save">Save appearance</button><a class="button" href="/" target="_blank" rel="noopener">View dashboard</a></div>
-<p id="ap_status" class="status">Save preferences, then use Sync and Render Now in Home Assistant.</p></div>
-<div class="card" id="typography">
+<section id="guest" hidden> <form id="stay" class="card">
+  <h2>Current stay</h2>
+  <p>Show a personal welcome from arrival through departure, including both dates in __ZONE__. Clear all three fields to hide the welcome year-round.</p>
+  <label>Guest name<input name="name" maxlength="32" placeholder="Alex &amp; Jamie"></label>
+  <label>Arrival<input name="arrival" type="date"></label>
+  <label>Departure<input name="departure" type="date"></label>
+<details class="fold"><summary>News sources &amp; headlines</summary>  <label>Local news<select name="local">__LOCAL_FEED_OPTIONS__<option>Off</option></select></label>
+  <label>Local headlines<select name="local_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>National news<select name="national"><option>NPR</option><option>CBS News</option><option>Off</option></select></label>
+  <label>National headlines<select name="national_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+</details>
+<details class="fold"><summary>Guest artwork</summary>  <label>Artwork<select name="artwork"><option value="home">Match display 1</option><option value="coast">Separate coastal illustration</option></select></label>
+  <p class="muted">Match display 1 uses the same full-screen theme and weather scene. Typography, fade and halo always follow Appearance.</p>
+  <div id="coastOptions" hidden>
+  <label>Coastal artwork<select name="scene"><option>Coastal cliffs</option><option>Headland</option><option>Beach</option></select></label>
+  <img id="coastPreview" alt="Selected coast" style="width:100%;max-width:540px">
+  </div>
+</details>
+  <p>Guest displays show Wi-Fi credentials and phone numbers to devices on the home network.</p>
+  <button type="submit" id="saveStay" disabled>Save guest settings</button>
+  <p id="stayStatus" role="status"></p>
+  <a href="/display/3.png">Guest landscape</a> · <a href="/display/4.png">Guest portrait</a>
+ </form>
+<details class="fold"><summary>Shopping List and Reminders</summary> <div class="card">
+  <h2>Shopping List and Reminders</h2>
+  <p>The first list edit starts a five-minute wait. Further edits join the same update without restarting the timer. Anyone with the QR link can edit this stay’s list through departure day, __ZONE__. Changing the guest name or arrival date starts a fresh list. Changes to the departure date keep the list.</p>
+  <label><input type="checkbox" id="shopEnabled"> Enable shopping for active stays</label>
+  <label>QR destination<select id="shopOrigin"><option value="local">Home network only</option><option value="public">__SHOP_HOST__ · requires live Cloudflare route</option></select></label>
+  <p class="muted">The destination controls the link printed on the display. Disable shopping to revoke access on both networks.</p>
+  <div class="actions"><button id="shopSave" disabled>Save shopping settings</button>
+  <button id="shopRotate" disabled>Replace link</button>
+  <a id="shopLink" hidden target="_blank" rel="noopener noreferrer">Open this stay’s list</a></div>
+  <p id="shopStatus" role="status"></p>
+ </div>
+</details>
+<details class="fold"><summary>Nearby dining</summary><div class="card"><h2>Nearby dining</h2>
+<p>The first three places appear on both guest screens. All favorites appear above any additional local listings on the <a href="__SHOP_URL__/dining" target="_blank" rel="noreferrer">public dining guide</a>. Only enter public restaurant information.</p>
+<div id="favorites"></div><div class="actions"><button type="button" id="newPlace">Add a restaurant</button>
+<button type="button" id="savePlaces" disabled>Save dining guide</button></div><p id="diningMessage" role="status"></p></div>
+</details>
+</section>
+<section id="layouts" hidden>  <div class="card">
+    <h2>Display names and layouts</h2>
+    <p class="muted">Each panel uses its saved layout on the next refresh. Both share the wake schedule and render cooldown.</p>
+    <template id="panelTemplate">
+      <div>
+        <label></label>
+        <select disabled>
+      <option value="main-portrait">Main Portrait</option>
+      <option value="main-landscape">Main Landscape</option>
+      <option value="guest-portrait">Guest Portrait</option>
+      <option value="guest-landscape">Guest Landscape</option>
+        </select>
+        <p><a target="_blank" rel="noopener">Preview saved layout</a></p>
+      </div>
+    </template>
+    <div id="panelLayouts"></div>
+    <button type="button" id="saveLayout" disabled>Save names and layouts</button>
+    <p id="layoutStatus" role="status">Loading saved layout…</p>
+  </div>
+</section>
+<section id="displays" hidden><div class="card">
+<h2>Display refresh schedule</h2>
+<label for="wakeMode">__PLACE__ · __ZONE__</label>
+<select id="wakeMode"><option value="solar">Sunrise and sunset</option><option value="midday">Sunrise, 12:10 PM and sunset</option><option value="custom">Custom fixed times</option></select>
+<div id="wakeFixed"><label for="wakeTimes">Daily times, separated by commas (24-hour)</label><input id="wakeTimes" placeholder="06:10, 12:10, 18:10"></div>
+<p id="wakePreview"></p>
+<p class="muted">Preparation starts ten minutes early. Choose automatic daylight or manual night hours independently under Appearance. The display receives changes at its next successful refresh with app 0.4.13 or later.</p>
+<button id="wakeSave" disabled type="button">Save ongoing schedule</button><p role="status" id="wakeStatus"></p></div>
+<a class="row" href="#layouts"><span>Display layouts</span><small></small></a>
+<a class="row" href="#manual"><span>Manual wake</span><small>Advanced</small></a>
+</section>
+<section id="advanced" hidden><details class="fold" id="typePanel"><summary>Typography &amp; contrast</summary><div class="card" id="typography">
  <h2>Typography</h2>
  <p class="muted">All four displays share fonts, fade and halo settings. Guest contacts use Shopping size, and news uses Coming Up size. Larger text may show fewer events and shopping items.</p>
  <div id="typeControls"></div>
@@ -308,6 +409,20 @@ section[hidden] { display: none; }
  <p class="muted">Reset to defaults immediately saves the recommended fonts, weights, sizes, background fade and white halo for all four displays. Your theme and other settings stay the same.</p>
  <p class="status" id="typeStatus" role="status">Loading typography…</p>
 </div>
+</details>
+<details class="fold" id="manualPanel"><summary>Manual wake</summary>  <div class="card">
+    <h2>Manual wake</h2>
+    <div class="check-row"><input id="manualEnabled" type="checkbox"><label for="manualEnabled">Refresh dashboard data when I wake the display</label></div>
+    <p class="muted">Scheduled wakes use the prepared image. On a manual wake, PaperHome requests fresh data and waits for the render. If it takes longer, the display uses the latest available image. A manual refresh redraws all layouts, including pending guest edits. During the cooldown, panels use the latest images. Scheduled and settings changes are checked together afterward.</p>
+    <label for="manualWait">Maximum wait in seconds (15–90)</label>
+    <input type="number" id="manualWait" min="15" max="90" required>
+    <label for="manualInterval">Shared render cooldown in seconds (30–600)</label>
+    <input type="number" id="manualInterval" min="30" max="600" required>
+    <button type="button" id="manualSave" disabled>Save manual wake settings</button>
+    <p role="status" id="manualStatus"></p></div>
+</details>
+<a class="row" href="#artwork"><span>Artwork &amp; layout</span><small></small></a>
+</section>
 <style>
 #typeControls .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr);gap:16px}
 #typeControls .ranges{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
@@ -318,136 +433,84 @@ section[hidden] { display: none; }
 #typeSample span:last-child{margin-top:14px;border-top:1px solid;padding-top:8px}
 #typeReset{background:white;color:#194b35}
 </style>
-<div class="card"><h2>Import theme</h2><p class="muted">Import a PaperHome theme ZIP with a manifest and PNG artwork. No scripts or arbitrary CSS accepted. To update an installed theme, use Update ZIP on its card. The ZIP must have the same theme ID. Maximum ZIP size: 32 MiB.</p><input type="file" id="ap_zip" accept=".zip,application/zip"><div class="actions"><button id="ap_import">Import ZIP</button></div><p id="ap_import_status" class="status">New themes will appear in your library. Select them for rotation and save.</p></div>
-<div class="card"><h2>Theme library</h2><p class="muted">Uncheck Include in rotation and save appearance to keep a theme without rotating it. Update and Delete archive previous files; the final installed theme cannot be deleted. Save pending appearance changes before managing themes.</p></div>
-</section>
-
-
-<section id="guest" hidden>
-<div class="card"><h2>Nearby dining</h2>
-<p>Only enter public restaurant information. The dining guide is optional and configured locally.</p>
-<div id="favorites"></div><div class="actions"><button type="button" id="newPlace">Add a restaurant</button>
-<button type="button" id="savePlaces" disabled>Save dining guide</button></div><p id="diningMessage" role="status"></p></div>
- <form id="stay" class="card">
-  <h2>Guest suite</h2>
-  <p>Show a personal welcome from arrival through departure, including both dates in local time. Clear all three fields to hide the welcome year-round.</p>
-  <label>Guest name<input name="name" maxlength="32" placeholder="Alex &amp; Jamie"></label>
-  <label>Arrival<input name="arrival" type="date"></label>
-  <label>Departure<input name="departure" type="date"></label>
-  <label>Artwork<select name="artwork"><option value="home">Match display 1</option><option value="coast">Separate coastal illustration</option></select></label>
-  <p class="muted">Match display 1 uses the same full-screen theme and weather scene. Typography, fade and halo always follow Appearance.</p>
-  <div id="coastOptions" hidden>
-  <label>Coastal artwork<select name="scene"><option>Coastal cliffs</option><option>Headland</option><option>Beach</option></select></label>
-  <img id="coastPreview" alt="Selected coast" style="width:100%;max-width:540px">
-  </div>
-  <label>Local news<select name="local"><option>Local news</option><option>Off</option></select></label>
-  <label>Local headlines<select name="local_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-  <label>National news<select name="national"><option>NPR</option><option>CBS News</option><option>Off</option></select></label>
-  <label>National headlines<select name="national_count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-  <p>Guest displays show Wi-Fi credentials and phone numbers to devices on the home network.</p>
-  <button type="submit" id="saveStay" disabled>Save guest settings</button>
-  <p id="stayStatus" role="status"></p>
-  <a href="/display/3.png">Guest landscape</a> · <a href="/display/4.png">Guest portrait</a>
- </form>
- <div class="card">
-  <h2>Shopping List and Reminders</h2>
-  <p>The first list edit starts a five-minute wait. Further edits join the same update without restarting the timer. Anyone with the QR link can edit this stay’s list through departure day, local time. Changing the guest name or arrival date starts a fresh list. Changes to the departure date keep the list.</p>
-  <label><input type="checkbox" id="shopEnabled"> Enable shopping for active stays</label>
-  <label>QR destination<select id="shopOrigin"><option value="local">Home network only</option><option value="public">Configured public HTTPS URL</option></select></label>
-  <p class="muted">The destination controls the link printed on the display. Disable shopping to revoke access on both networks.</p>
-  <div class="actions"><button id="shopSave" disabled>Save shopping settings</button>
-  <button id="shopRotate" disabled>Replace link</button>
-  <a id="shopLink" hidden target="_blank" rel="noopener noreferrer">Open this stay’s list</a></div>
-  <p id="shopStatus" role="status"></p>
- </div>
-</section>
-<section id="displays" hidden>
-<div class="card">
-<h2>Display refresh schedule</h2>
-<label for="wakeMode">Local time</label>
-<select id="wakeMode"><option value="solar">Sunrise and sunset</option><option value="midday">Sunrise, 12:10 PM and sunset</option><option value="custom">Custom fixed times</option></select>
-<div id="wakeFixed"><label for="wakeTimes">Daily times, separated by commas (24-hour)</label><input id="wakeTimes" placeholder="06:10, 12:10, 18:10"></div>
-<p id="wakePreview"></p>
-<p class="muted">Preparation starts ten minutes early. Choose automatic daylight or manual night hours independently under Appearance. The display receives changes at its next successful refresh with app 0.4.13 or later.</p>
-<button id="wakeSave" disabled type="button">Save ongoing schedule</button><p role="status" id="wakeStatus"></p></div>
-  <div class="card">
-    <h2>Manual wake</h2>
-    <div class="check-row"><input id="manualEnabled" type="checkbox"><label for="manualEnabled">Refresh dashboard data when I wake the display</label></div>
-    <p class="muted">Scheduled wakes use the prepared image. On a manual wake, PaperHome requests fresh data and waits for the render. If it takes longer, the display uses the latest available image. Guest list edits still follow the five-minute batching rule.</p>
-    <label for="manualWait">Maximum wait in seconds (15–90)</label>
-    <input type="number" id="manualWait" min="15" max="90" required>
-    <label for="manualInterval">Minimum time between manual refreshes in seconds (30–600)</label>
-    <input type="number" id="manualInterval" min="30" max="600" required>
-    <button type="button" id="manualSave" disabled>Save manual wake settings</button>
-    <p role="status" id="manualStatus"></p></div>
-  <div class="card">
-    <h2>Samsung EM32DX</h2>
-    <label for="displayLayout">Display layout</label>
-    <select id="displayLayout" disabled>
-      <option value="main-portrait">Main Portrait</option>
-      <option value="main-landscape">Main Landscape</option>
-      <option value="guest-portrait">Guest Portrait</option>
-      <option value="guest-landscape">Guest Landscape</option>
-    </select>
-    <div class="actions">
-      <button type="button" id="saveLayout" disabled>Save display layout</button>
-      <a href="/display/selected.png" target="_blank" rel="noopener">Preview saved layout</a>
-    </div>
-    <p id="layoutStatus" role="status">Loading saved layout…</p>
-  </div>
-</section>
-
-<section id="system" hidden>
-<div class="card"><h2>Server health</h2><p id="resourceWarning" role="alert" style="color:#a33"></p>
-<div id="resources" style="line-height:1.8;white-space:pre-line"></div>
-<button id="refreshResources" type="button">Refresh status</button>
-<p class="muted">The ten latest version upgrades are retained. Older legacy snapshots are separate.</p></div>
-  <div class="card">
+<section id="system" hidden>  <div class="card">
     <h2>System</h2>
     <p>PaperHome v__VERSION__</p>
     <p>Proxmox LXC &middot; Debian</p>
     <a class="button" href="/health">Health check</a>
   </div>
-</section>
-
-<div class="actions">
-  <a class="button" href="/">Dashboard preview</a>
+<div class="card"><h2>Server health</h2><p id="resourceWarning" role="alert" style="color:#a33"></p>
+<div id="resources" style="line-height:1.8;white-space:pre-line"></div>
+<button id="refreshResources" type="button">Refresh status</button>
+</div></section>
+<section id="appearance" hidden><div class="card"><h2>Theme</h2><label for="ap_mode">Theme selection</label><select id="ap_mode"><option value="rotate">Rotate selected themes</option><option value="fixed">Fixed theme</option></select>
+<label for="ap_fixed">Fixed theme</label><select id="ap_fixed"></select>
+<label for="ap_interval">Rotation frequency</label><select id="ap_interval"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+<details class="fold" id="rotatePanel"><summary>Rotation options</summary><label for="ap_order">Rotation order</label><select id="ap_order"><option value="sequential">In order</option><option value="shuffle">Shuffled cycle (no consecutive repeats)</option></select>
+<label for="ap_weekday">Weekly rotation day</label><select id="ap_weekday"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select>
+</details>
+<details class="fold"><summary>Theme library</summary><p id="ap_active" class="status">Loading...</p><div id="ap_themes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px"></div>
+<div class="card"><h2>Theme library</h2><p class="muted">Uncheck Include in rotation and save appearance to keep a theme without rotating it. Update and Delete archive previous files; the final installed theme cannot be deleted. Save pending appearance changes before managing themes.</p></div>
+<details class="fold"><summary>Import a theme</summary><div class="card"><h2>Import theme</h2><p class="muted">Import a PaperHome theme ZIP with a manifest and PNG artwork. No scripts or arbitrary CSS accepted. To update an installed theme, use Update ZIP on its card. The ZIP must have the same theme ID. Maximum ZIP size: 32 MiB.</p><input type="file" id="ap_zip" accept=".zip,application/zip"><div class="actions"><button id="ap_import">Import ZIP</button></div><p id="ap_import_status" class="status">New themes will appear in your library. Select them for rotation and save.</p></div>
+</details>
+</details>
+<h3>Evening edition</h3>
+<label for="ap_evening">Main portrait and landscape</label>
+<select id="ap_evening"><option value="gallery">Gallery</option><option value="editorial">Editorial</option><option value="photo">Photo only</option></select>
+<p>Gallery places the caption, date, tomorrow’s weather and first appointment at the bottom. Editorial adds the full forecast and credits. Photo only hides all text.</p>
+<details><summary>Evening photo credits</summary><div id="evening_credits"></div></details>
+<details class="fold" id="artPanel"><summary>Advanced artwork &amp; layout</summary><h3>Weather and nighttime artwork</h3>
+<label for="ap_scene">Scene selection</label><select id="ap_scene"><option value="weather_time">Match weather and time of day</option><option value="weather">Match weather only</option><option value="fixed">Fixed scene</option><option value="random">Random scene (stable for the day)</option></select>
+<label for="ap_fixed_scene">Fixed scene</label><select id="ap_fixed_scene"><option value="sunny">Sunny</option><option value="foggy">Foggy / cloudy</option><option value="rainy">Rainy</option><option value="night">Night</option></select>
+<label for="ap_daylight">Daylight determination</label>
+<select id="ap_daylight"><option value="automatic">Automatic — Local sunrise and sunset</option><option value="manual">Manual — Custom night hours</option></select>
+<p class="muted" id="ap_sun"></p>
+<div id="ap_hours" hidden>
+<label for="ap_night_start">Night starts (local time)</label><input type="time" id="ap_night_start">
+<label for="ap_night_end">Night ends (local time)</label><input type="time" id="ap_night_end">
 </div>
+<p class="muted">Rain and storms take precedence over nighttime scenes. If a theme has no nighttime scene, its cloudy scene is used. Themes and scenes change only when an image is rendered.</p>
+<h3>Layout</h3><label for="ap_prominence">Decorative artwork prominence</label><select id="ap_prominence"><option value="minimal">Minimal</option><option value="balanced">Balanced</option><option value="prominent">Prominent</option></select>
+<div class="check-row"><input type="checkbox" id="ap_adaptive"><label for="ap_adaptive">Adapt grocery artwork and columns to content (overflow protection always on)</label></div>
+</details>
+<div class="actions"><button id="ap_save">Save appearance</button><a class="button" href="/" target="_blank" rel="noopener">View dashboard</a></div>
+<p id="ap_status" class="status">Save preferences, then use Sync and Render Now on the Settings home page.</p></div>
+<a class="row" href="#typography"><span>Typography &amp; contrast</span><small>Advanced</small></a>
+</section>
 </main>
-
 <script>
 const csrf = "__CSRF__";
 const $ = id => document.getElementById(id);
 
-const tabs = {
-  homeassistant: "Home Assistant",
-  calendars: "Calendars",
-  appearance: "Appearance",
-  guest: "Guest suite",
-  displays: "Displays",
-  system: "System"
-};
-
+const tabs={home:'PaperHome',layouts:'Display Layouts',appearance:'Appearance',calendars:'Calendars & Shopping',guest:'Guest Suite',displays:'Refresh Schedule',homeassistant:'Connections',accounts:'Google Calendar',advanced:'Advanced',system:'About PaperHome'};
 let config = {};
 let discovered = null;
-
-for (const [key, label] of Object.entries(tabs)) {
-  const button = document.createElement("button");
-  button.textContent = label;
-  button.dataset.tab = key;
-  button.onclick = () => openTab(key);
-  $("tabs").appendChild(button);
+function openTab(key){
+ if(!Object.hasOwn(tabs,key))key='home';
+ for(const id of Object.keys(tabs))$(id==='home'?'tabs':id).hidden=id!==key;
+ $('back').hidden=key==='home';
+ $('pageName').textContent=tabs[key];
+ $('pageName').focus({preventScroll:true});
+ window.scrollTo(0,0);
 }
-
-function openTab(key) {
-  for (const id of Object.keys(tabs)) {
-    $(id).hidden = id !== key;
-  }
-  document.querySelectorAll("nav button").forEach(
-    b => b.classList.toggle("active", b.dataset.tab === key)
-  );
+function navigate(){
+ const key=location.hash.slice(1);
+ const panel={typography:['advanced','typePanel'],manual:['advanced','manualPanel'],artwork:['appearance','artPanel']};
+ if(Object.hasOwn(panel,key)){
+   const [page,id]=panel[key];
+   openTab(page);$(id).open=true;$(id).scrollIntoView();
+ }else openTab(key);
 }
-
+window.addEventListener('hashchange',navigate);
+function themeFields(){
+ const rotate=$('ap_mode').value==='rotate';
+ $("rotatePanel").hidden=!rotate;
+ for(const [id,show] of Object.entries({ap_fixed:!rotate,ap_interval:rotate,ap_order:rotate,ap_weekday:rotate&&$('ap_interval').value==='weekly',ap_fixed_scene:$('ap_scene').value==='fixed'})){
+   $(id).hidden=!show;
+   document.querySelector('label[for="'+id+'"]').hidden=!show;
+ }
+}
+for(const id of ['ap_mode','ap_interval','ap_scene'])$(id).addEventListener('change',themeFields);
 function status(message, error = false) {
   $("status").textContent = message;
   $("status").className = "status" + (error ? " error" : "");
@@ -475,20 +538,50 @@ async function api(path, body) {
 }
 
 async function displayLayout(save) {
-  const field = $("displayLayout");
+  const container = $("panelLayouts");
+  const fields = [...container.querySelectorAll("select")];
   const button = $("saveLayout");
   const message = $("layoutStatus");
-  field.disabled = button.disabled = true;
+  button.disabled = true;
+  fields.forEach(field => field.disabled = true);
   try {
-    const data = await api("display-layout", save ? {layout: field.value} : undefined);
-    field.value = data.layout;
-    message.textContent = (save ? "Saved. " : "") +
-      "The next successful refresh uses " + field.selectedOptions[0].text + ".";
+    const data = await api("display-layout", save ? {layouts: fields.map(f => f.value), names: [...container.querySelectorAll("input")].map(f=>f.value)} : undefined);
+    container.replaceChildren();
+    $('monitorFallback').hidden=false;
+    $('panelLinks').querySelectorAll('[data-panel]').forEach(node=>node.remove());
+    data.panels.forEach((panel, i) => {
+      const row = $("panelTemplate").content.firstElementChild.cloneNode(true);
+      const field = row.querySelector("select");
+      const label = row.querySelector("label");
+      label.htmlFor = field.id = "displayLayout" + (i + 1);
+      label.textContent = "Display " + (i + 1) + " · " + panel.ip;
+      const name=document.createElement('input');
+      name.type='text';name.maxLength=40;name.value=panel.name;
+      name.setAttribute('aria-label','Display '+(i+1)+' name');
+      name.oninput=()=>{message.textContent='Unsaved changes'};
+      field.before(name);
+      field.setAttribute('aria-label','Display '+(i+1)+' layout');
+      field.value = panel.layout;
+      field.disabled = false;
+      field.onchange = () => { message.textContent = "Unsaved changes"; };
+      row.querySelector("a").href = panel.preview;
+      container.append(row);
+      const link=document.createElement('a');
+      link.href='/settings/monitor?panel='+(i+1);
+      link.className='row';link.dataset.panel=i;
+      const title=document.createElement('span'), desc=document.createElement('small');
+      title.textContent=panel.name || field.selectedOptions[0]?.textContent || 'Display '+(i+1);
+      desc.textContent='Monitor · '+(i+1);
+      link.append(title,desc);
+      const list=$('panelLinks');list.insertBefore(link,list.lastElementChild);
+    });
+    message.textContent = save ? "Names and layouts saved." : "";
   } catch (error) {
     message.textContent = error.message;
     if (!save) return;
+    fields.forEach(field => field.disabled = false);
   }
-  field.disabled = button.disabled = false;
+  button.disabled = false;
 }
 $("saveLayout").onclick = () => displayLayout(true);
 displayLayout(false);
@@ -590,7 +683,7 @@ async function loadConfig() {
     : "No access token saved.";
 }
 
-openTab("homeassistant");
+navigate();
 loadConfig().catch(e => status(e.message, true));
 
 async function loadSyncStatus() {
@@ -600,7 +693,7 @@ async function loadSyncStatus() {
       ? new Date(s.last_success).toLocaleString()
       : "Never";
     $("sync_status").textContent =
-      "Last successful synchronization: " + stamp +
+      "Last sync · " + stamp +
       (Object.keys(s.errors || {}).length
         ? " — Some sources failed; cached data retained."
         : "");
@@ -659,6 +752,7 @@ async function googleApi(path, body) {
 }
 
 function googleStatus(message, error = false) {
+  $("calendarNotice").textContent=message;
   $("google_status").textContent = message;
   $("google_status").className =
     "status" + (error ? " error" : "");
@@ -823,7 +917,7 @@ async function discoverGoogle() {
       const owner = document.createElement("select");
       owner.style.width = "120px";
 
-      for (const value of ["Person A", "Person B", "Shared"]) {
+      for (const value of __OWNERS__) {
         owner.add(new Option(value, value));
       }
 
@@ -955,7 +1049,7 @@ async function apAPI(path,body,raw=false){
  if(body!==undefined){options.method='POST';options.headers['Content-Type']=raw?'application/zip':'application/json';options.body=raw?body:JSON.stringify(body);}
  const response=await fetch('/settings/appearance/'+path,options);const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'Request failed');return data;
 }
-const apFields={theme_mode:'ap_mode',fixed_theme:'ap_fixed',interval:'ap_interval',order:'ap_order',weekday:'ap_weekday',scene_mode:'ap_scene',fixed_scene:'ap_fixed_scene',daylight_mode:'ap_daylight',night_start:'ap_night_start',night_end:'ap_night_end',artwork_prominence:'ap_prominence'};
+const apFields={evening_mode:'ap_evening',theme_mode:'ap_mode',fixed_theme:'ap_fixed',interval:'ap_interval',order:'ap_order',weekday:'ap_weekday',scene_mode:'ap_scene',fixed_scene:'ap_fixed_scene',daylight_mode:'ap_daylight',night_start:'ap_night_start',night_end:'ap_night_end',artwork_prominence:'ap_prominence'};
 function apDaylight(){
  const manual=$('ap_daylight').value==='manual';
  $('ap_hours').hidden=!manual;
@@ -972,7 +1066,7 @@ function apThemeBanner(a,names){
   const copy=document.createElement('div');const eyebrow=document.createElement('div');eyebrow.textContent='PAPERHOME · THEME';eyebrow.style.cssText='font-size:11px;letter-spacing:2px;font-weight:600;';
   const title=document.createElement('div');title.id='ph-banner-title';title.style.cssText='font:normal 29px/1.2 Georgia,serif;margin:7px 0;';
   const meta=document.createElement('div');meta.id='ph-banner-meta';meta.style.cssText='font-size:13px;';copy.append(eyebrow,title,meta);banner.append(art,shade,copy);
-  const header=document.querySelector('header');if(header)header.after(banner);else document.body.prepend(banner);
+  $('appearance').prepend(banner);
  }
  document.getElementById('ph-banner-title').textContent=names[a.theme]||a.theme;
  document.getElementById('ph-banner-meta').textContent='Selected for next render · '+a.scene;
@@ -981,6 +1075,7 @@ function apThemeBanner(a,names){
 async function apLoad(){
  const data=await apAPI('config'), p=data.preferences, a=data.active, names=Object.fromEntries(data.themes.map(t=>[t.id,t.name]));
  apThemeBanner(a,names);
+ $('themeName').textContent=names[a.theme]||a.theme;
  $('ap_active').textContent='Selected on next render: '+(names[a.theme]||a.theme)+' · '+a.scene+' | Next rotation: '+(names[a.next_theme]||a.next_theme);
  const grid=$('ap_themes'), fixed=$('ap_fixed');grid.replaceChildren();fixed.replaceChildren();
  for(const t of data.themes){fixed.add(new Option(t.name,t.id));const card=document.createElement('div');card.style.cssText='border:1px solid #ccd6ce;border-radius:9px;padding:10px;min-width:0';const im=document.createElement('img');im.style.cssText='width:100%;height:110px;object-fit:contain;background:white';const url=s=>'/settings/appearance/art/'+encodeURIComponent(t.id)+'/'+encodeURIComponent(s);im.src=url('sunny');im.alt=t.name;const title=document.createElement('strong');title.textContent=t.name;const select=document.createElement('select');for(const s of (t.artwork||t.scenes))select.add(new Option(s,s));select.onchange=()=>im.src=url(select.value);const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.className='ap_enabled';check.value=t.id;check.checked=p.enabled_themes.includes(t.id);label.append(check,document.createTextNode(' Include in rotation'));card.append(im,title,select,label);
@@ -990,9 +1085,17 @@ async function apLoad(){
  update.onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;if(f.size>32*1024*1024){$('ap_status').textContent='ZIP exceeds 32 MiB.';return;}if(!confirm('Replace all artwork in '+t.name+'? Previous files will be archived. Unsaved appearance edits will be discarded.'))return;await apMutate('update/'+encodeURIComponent(t.id),f,true,update,'Theme updated. Sync and Render Now to apply.');};
  const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.disabled=data.themes.length<=1;remove.onclick=async()=>{if(confirm('Remove '+t.name+' from your library and rotation? Previous files will be archived. Unsaved appearance edits will be discarded.'))await apMutate('delete/'+encodeURIComponent(t.id),{},false,remove,'Theme removed. Sync and Render Now to apply.');};
  actions.append(update,remove,file);card.append(actions);grid.append(card);}
+ const credits=$('evening_credits');credits.replaceChildren();
+ for(const item of data.evening_credits||[]){
+   const line=document.createElement('p'), link=document.createElement('a');
+   link.textContent=item.layout+' · '+item.caption;
+   if(item.source.startsWith('https://commons.wikimedia.org/'))link.href=item.source;
+   line.append(link,document.createElement('br'),item.credit+' · Lightened and cropped for display');
+   credits.append(line);
+ }
  for(const [key,id] of Object.entries(apFields))$(id).value=p[key];$('ap_adaptive').checked=p.adaptive_layout;
- $('ap_sun').textContent='Local daylight · Sunrise '+data.daylight.sunrise+' · Sunset '+data.daylight.sunset;
- apDaylight();
+ $('ap_sun').textContent=__PLACE_JS__+' today · Sunrise '+data.daylight.sunrise+' · Sunset '+data.daylight.sunset;
+ apDaylight(); themeFields();
 }
 $('ap_save').onclick=async()=>{const b=$('ap_save');b.disabled=true;try{const p={};for(const [key,id] of Object.entries(apFields))p[key]=$(id).value;if(p.daylight_mode==='automatic'){delete p.night_start;delete p.night_end;}p.weekday=Number(p.weekday);p.enabled_themes=[...document.querySelectorAll('.ap_enabled:checked')].map(x=>x.value);p.adaptive_layout=$('ap_adaptive').checked;await apAPI('config',p);await apLoad();$('ap_status').textContent='Saved. Sync and Render Now to apply.';}catch(e){$('ap_status').textContent=e.message;}finally{b.disabled=false;}};
 $('ap_import').onclick=async()=>{const b=$('ap_import'),f=$('ap_zip').files[0];if(!f){$('ap_import_status').textContent='Choose a theme ZIP first.';return;}if(f.size>32*1024*1024){$('ap_import_status').textContent='File exceeds 32 MiB.';return;}b.disabled=true;try{await apAPI('import',f,true);$('ap_zip').value='';await apLoad();$('ap_import_status').textContent='Theme imported. Select it for rotation and save.';}catch(e){$('ap_import_status').textContent=e.message;}finally{b.disabled=false;}};
@@ -1028,6 +1131,7 @@ function showCoast(){
 stayForm.elements.artwork.onchange=stayForm.elements.scene.onchange=showCoast;
 api('guest').then(values=>{
   for(const [key,value] of Object.entries(values)) stayForm.elements.namedItem(key).value=value;
+  $('staySummary').textContent=values.arrival&&values.departure?'Stay scheduled':'';
   showCoast();
   $('saveStay').disabled=false;
 }).catch(e=>$('stayStatus').textContent=e.message);
@@ -1035,6 +1139,7 @@ stayForm.onsubmit=async e=>{
   e.preventDefault();
   try{
     await api('guest',Object.fromEntries(new FormData(stayForm)));
+    $('staySummary').textContent=stayForm.elements.arrival.value&&stayForm.elements.departure.value?'Stay scheduled':'';
     await loadShop();
     $('stayStatus').textContent='Saved. Use Sync and Render Now to update immediately, or wait for the next render.';
   }catch(error){$('stayStatus').textContent=error.message;}
@@ -1162,7 +1267,7 @@ health();
   try {
    const p=await api('refresh-plan',write?{mode:mode.value,times:times.value.split(',').map(x=>x.trim())}:undefined);
    mode.value=p.mode; times.value=p.times.join(', ');mode.onchange();
-   document.getElementById('wakePreview').textContent='Next planned wakes · '+p.next.join('  /  ');
+   $('wakeName').textContent=$('wakeMode').selectedOptions[0]?.textContent||''; document.getElementById('wakePreview').textContent='Next planned wakes · '+p.next.join('  /  ');
    status.textContent=p.until?'Battery trial ends '+p.until+'. Saving replaces the trial with an ongoing schedule.':write?'Schedule saved.':'';
    save.disabled=false;
   }catch(e){status.textContent=e.message;save.disabled=!write}

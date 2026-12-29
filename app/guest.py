@@ -14,19 +14,25 @@ import xml.etree.ElementTree as ET
 
 import httpx
 from fastapi import Depends, HTTPException, Request
+from runtime import SITE
 import guest_shop
 from settings import BASE, authenticate, load_settings, save_settings, verify_csrf, router
 
 PRIVATE = BASE / "data/private"
+# Local feeds come from the installation config ("local_feeds": {"Label": "https://..."}),
+# or from PAPERHOME_LOCAL_RSS. National feeds are general-purpose public sources.
+LOCAL_FEEDS = SITE.get("local_feeds") or {"Local news": os.getenv("PAPERHOME_LOCAL_RSS", "")}
 FEEDS = {
-    "Local news": os.getenv("PAPERHOME_LOCAL_RSS", ""),
+    **LOCAL_FEEDS,
     "NPR": "https://feeds.npr.org/1003/rss.xml",
     "CBS News": "https://www.cbsnews.com/latest/rss/us",
 }
 DEFAULT = dict(artwork="home", name="", arrival="", departure="", scene="Coastal cliffs",
                local="Off", national="Off", local_count="4", national_count="4")
+# Installations can change defaults for unsaved settings, e.g. {"local": "<feed label>", "national": "NPR"}.
+DEFAULT.update({k: str(v) for k, v in (SITE.get("guest_defaults") or {}).items() if k in DEFAULT})
 OPTIONS = dict(artwork=("home", "coast"), scene=("Coastal cliffs", "Headland", "Beach"),
-               local=("Local news", "Off"), national=("NPR", "CBS News", "Off"),
+               local=(*LOCAL_FEEDS, "Off"), national=("NPR", "CBS News", "Off"),
                local_count=tuple("12345"), national_count=tuple("12345"))
 
 
@@ -48,6 +54,10 @@ def current_preferences():
     saved = load_settings().get("guest", {}).copy()
     if "count" in saved:
         saved["local_count"] = saved["national_count"] = saved.pop("count")
+    # Installations may map scene names saved by earlier versions to the current ones.
+    aliases = SITE.get("scene_aliases") or {}
+    if saved.get("scene") in aliases:
+        saved["scene"] = aliases[saved["scene"]]
     return {**DEFAULT, **saved}
 
 
@@ -107,7 +117,7 @@ def coast(env, scene):
 
 def stories(now):
     cfg = current_preferences()
-    sources = [(region,cfg[k],int(cfg[k+"_count"])) for region,k in (("Local","local"),("National","national"))
+    sources = [(region,cfg[k],int(cfg[k+"_count"])) for region,k in ((SITE.get("local_region_label") or "Local","local"),("National","national"))
                if cfg[k] != "Off" and FEEDS.get(cfg[k])]
     with ThreadPoolExecutor(max_workers=2) as pool:
         news = [(region,source,items[:limit])
@@ -156,8 +166,8 @@ def guest_context(env, data, now):
     extras = suite_extras(today)
     if portrait["mode"] == "night":
         from editorial import evening_photo
-        portrait["picture"] = evening_photo(now.date())
-    return dict(**portrait, **extras,short_date=now.strftime("%a, %b %-d").replace("Tue,", "Tues,"),name=name, scene="Coastal cliffs" if home else cfg["scene"],
+        portrait["picture"] = evening_photo(now.date(), paired=True)
+    result = dict(**portrait, **extras,short_date=now.strftime("%a, %b %-d").replace("Tue,", "Tues,"),name=name, suite_place=SITE["location"], scene=SITE["location"] if home else cfg["scene"],
                 art=data["vintage_hero"] if home else coast(env, cfg["scene"]),
                 family=family, active_scene=data.get("active_scene"), typeface=data["typeface"],
                 accent=data["theme_accent"] if home else "#9d402a",
@@ -167,6 +177,7 @@ def guest_context(env, data, now):
                 qr="data:image/png;base64," + base64.b64encode((PRIVATE/"suite.png").read_bytes()).decode(),
                 weather=data["weather"], weekday=data["weekday"], date_label=data["date_label"],
                 updated=data["updated"])
+    return result
 
 
 def render_guest(browser, env, guest, output, portrait_only=False):
@@ -184,7 +195,15 @@ def render_guest(browser, env, guest, output, portrait_only=False):
                 page.wait_for_selector("html[data-layout=ready]", state="attached", timeout=15000)
                 if not page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)"):
                     raise ValueError("Guest artwork unavailable")
+                if guest.get("mode")=="night" and guest.get("picture" if number==4 else "photo"):
+                    from main_profiles import apply_main_profile
+                    apply_main_profile(page)
                 page.screenshot(path=str(Path(tmp)/f"display{number}.png"))
+                try:
+                    from layout_review import capture
+                    capture(page, Path(tmp)/f"display{number}.png", number, guest["mode"], output)
+                except Exception as exc:
+                    print("Review unavailable", type(exc).__name__, flush=True)
             finally:
                 page.close()
         for image in Path(tmp).glob("*.png"):

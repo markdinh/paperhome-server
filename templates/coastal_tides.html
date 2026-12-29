@@ -1,0 +1,9 @@
+<div class="tides">
+<div class="tidetext">
+<div class="tidehead"><svg width="57" height="33" viewBox="0 0 57 33" fill="none" stroke="currentColor" stroke-width="4"><path d="M1 8q7-8 14 0t14 0t14 0t13 0M1 22q7-8 14 0t14 0t14 0t13 0"/></svg> {{tides.title or "Tides"}} <div class="noaa">NOAA · MLLW</div></div>
+<div class="turns">{% for x in tides.events %}<div><b>{{x.kind}}</b> &nbsp;{{x.time}} &nbsp;·&nbsp; {{x.height}}</div>{% endfor %}</div>
+<div class="pool">{% if tides.visit %}{{tides.name}} &nbsp;·&nbsp; {{tides.visit}} &nbsp;·&nbsp; {{tides.low}}{% else %}{{tides.area}}{% endif %}</div>
+<div class="check">{{tides.conditions}} &nbsp;·&nbsp; Check surf &amp; access ↗</div>
+</div>
+{% if tides.qr %}<img class="reserve" src="{{tides.qr}}" alt="Tidepool access information">{% endif %}
+</div>

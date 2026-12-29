@@ -122,8 +122,8 @@ h2 {
   border-radius: 50%;
   display: inline-block;
 }
-.person-a { background: var(--blue); }
-.person-b { background: var(--green); }
+.owner0 { background: var(--blue); }
+.owner1 { background: var(--green); }
 .shared { background: var(--black); }
 .calendar-weekdays {
   display: grid;
@@ -204,8 +204,8 @@ h2 {
   padding: 10px 16px;
   margin-bottom: 12px;
 }
-.agenda-event.person-a-border { border-color: var(--blue); }
-.agenda-event.person-b-border { border-color: var(--green); }
+.agenda-event.owner0-border { border-color: var(--blue); }
+.agenda-event.owner1-border { border-color: var(--green); }
 .event-title {
   font-size: 32px;
   font-weight: bold;
@@ -570,8 +570,8 @@ h2 {
   <div class="calendar-heading">
     <h2>{{ month_label }}</h2>
     <div class="legend">
-      <span><i class="dot person-a"></i>Person A</span>
-      <span><i class="dot person-b"></i>Person B</span>
+      <span><i class="dot owner0"></i>{{owners[0]}}</span>
+      <span><i class="dot owner1"></i>{{owners[1]}}</span>
       <span><i class="dot shared"></i>Shared</span>
     </div>
   </div>
@@ -589,7 +589,7 @@ h2 {
         {% if day.recurring_count %}
         <div class="recurring-indicator">
           {% for owner in day.recurring_owners %}
-          <i class="dot {{ owner|lower|replace(" ", "-") }}"></i>
+          <i class="dot {{ owner_class(owner) }}"></i>
           {% endfor %}
           <span>↻{{ day.recurring_count }}</span>
         </div>
@@ -597,7 +597,7 @@ h2 {
       </div>
       {% for event in day.events %}
       <div class="calendar-event">
-        <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+        <i class="dot {{ owner_class(event.owner) }}"></i>
         <span>{{ event.title }}</span>
       </div>
       {% endfor %}
@@ -621,7 +621,7 @@ h2 {
 
   {% for event in upcoming_events %}
   <div class="unified-event">
-    <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+    <i class="dot {{ owner_class(event.owner) }}"></i>
     <span class="agenda-date {{ 'today-label' if event.is_today else '' }}">
       {{ event.label }}
     </span>

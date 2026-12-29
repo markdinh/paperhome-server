@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123e38"><title>Display Monitor · PaperHome</title>
+<meta name="theme-color" content="#123e38"><title>Display {{panel}} Monitor · PaperHome</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#183b35;font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 main,nav{max-width:760px;margin:auto;padding:0 16px}header{background:#123e38;color:#fff;padding:12px 0 34px}
@@ -50,26 +50,48 @@ code time{display:block;color:#516f64}
  .graphs .line{grid-column:1;grid-row:5}
  .graphs p,.graphs small,.graphs .row{grid-column:2}
 }
+.panels{display:flex;gap:8px;margin-top:15px}
+.panels a{flex:1;display:block;border:1px solid #82aa98;border-radius:12px;padding:9px 12px}
+.panels small{color:inherit;font-weight:400}
+.panels [aria-current]{background:#f2f4ef;color:#123e38}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:14px;margin-bottom:14px;grid-column:1/-1}
+.pair section{margin:0;min-width:0}.room h2{font-size:22px}.room strong{font-size:42px;letter-spacing:-2px}
+.room .line small:last-child{text-align:right}.badge{font-size:13px;font-weight:650;border-radius:14px;background:#def1e5;color:#136946;padding:4px 10px}
+.badge.caution{background:#fff1d7;color:#8a4e00}.comparison{grid-column:1/-1}.comparison svg{max-height:235px}
+.legend{font-size:14px;margin-right:16px;font-weight:600}.panels a{min-width:0}body{overflow-wrap:anywhere}
+#panel{grid-column:1/-1}#panel summary{font-size:18px}.row>*{min-width:0}
 </style></head>
 {% macro clock(t) %}{{t.strftime('%-I:%M %p') if t else '—'}}{% endmacro %}
 {% macro stamp(t) %}{{t.strftime('%b %-d · %-I:%M %p') if t else '—'}}{% endmacro %}
 {% macro exact(t) %}{{t.strftime('%-I:%M:%S %p') if t else '—'}}{% endmacro %}
 <body>
-<header><nav><a href="/settings/">‹ Settings</a><a href="/settings/monitor">↻ Refresh</a></nav>
-<main><h1>Display Monitor</h1><p>{{stamp(now)}} · local time</p></main></header>
+<header><nav><a href="/settings/">‹ Settings</a><a href="/settings/monitor?panel={{panel}}&days={{days}}">↻ Refresh</a></nav>
+<main><h1>Display Monitor</h1><p>{{stamp(now)}} · {{now.tzinfo}}</p>
+<div class="panels">{% for address in panels %}
+<a href="/settings/monitor?panel={{loop.index}}&days={{days}}#panel" {% if panel == loop.index %}aria-current="page"{% endif %}>{{cards[loop.index0].name}}<small>{{address}}</small></a>
+{% endfor %}</div></main></header>
 <main>
-<section><div class="line"><span class="tag">Main display</span><small>{{latest.version if latest else 'No reports'}}</small></div>
+{% include "overview.html" %}
+<details id="panel" {{'open' if detail else ''}}><summary>{{cards[panel-1].name}} · Details</summary>
+<section><div class="line"><span class="tag">Display {{panel}}</span><small>{{latest.version if latest else 'No reports'}}</small></div>
 {% if samples %}{% set battery=samples[-1] %}
 <div class="battery"><span class="cell"><div style="width:{{battery.pct}}%"></div></span><span class="level">{{battery.pct}}%</span></div>
 <small>{{battery.source}} · {{stamp(battery.at)}}</small>
 {% else %}<p>No battery readings in the last 14 days.</p>{% endif %}
 <div class="split"><div><small>Last screen update</small><b>{{clock(last.paint) if last else '—'}}</b><small>{{last.paint.strftime('%a, %b %-d') if last else 'Unconfirmed'}}</small></div>
 <div><small>Next wake</small><b>{{clock(plan[0]) if plan else '—'}}</b><small>{{plan[0].strftime('%a, %b %-d') if plan else 'No future report'}}</small></div></div>
+{% for warning in source_warnings %}<div class="note">{{warning}}</div>{% endfor %}
 {% if overdue %}<div class="note">A scheduled wake passed more than 10 minutes ago without a confirmed update.</div>{% endif %}
 {% if latest and not (latest.success and latest.paint) %}<div class="note">Latest session at {{stamp(latest.start)}} has no confirmed dashboard update.</div>{% endif %}
 {% if cache_issue %}<div class="note"><b>Offline copy unavailable</b><br>The display could not save the latest image for offline use. Check the last screen update above.</div>{% endif %}
 {% if not latest or (now-latest.start).total_seconds()>86400 %}<div class="note">No display session reported in the past 24 hours.</div>{% endif %}
 </section>
+<details><summary>Data freshness <small>Last successful pull</small></summary>
+{% for name, stamp_text, failed in freshness %}
+<div class="row" style="padding-top:12px"><b>{{name}}</b><span>{{stamp_text}}{% if failed %} · Cached{% endif %}</span></div>
+{% endfor %}
+<small style="margin-top:12px">Local times. Photo shows the cached edition date.</small>
+</details>
 <section><h2>Upcoming wakes</h2>
 {% for t in plan %}<div class="row"><span>{{t.strftime('%a, %b %-d')}}</span><b>{{clock(t)}}</b></div>{% else %}<p>No future timers reported.</p>{% endfor %}
 {% if planned_at %}<small>{{'Verified by display' if verified else 'Reported by display'}} · {{stamp(planned_at)}}</small>{% endif %}</section>
@@ -107,9 +129,9 @@ code time{display:block;color:#516f64}
 <section class="history"><h2>Refresh history</h2><p class="hint">Last 14 days · reported sessions only</p>
 {% for day,rows in history %}<details {{'open' if loop.first else ''}}><summary>{{day.strftime('%a, %b %-d')}} <small>{{rows|selectattr('paint')|selectattr('success')|list|length}} confirmed</small></summary>
 {% for c in rows %}<div class="row"><div>{{clock(c.start)}}<small>{{'Scheduled' if c.scheduled else 'Other wake' if c.scheduled is not none else 'Unknown wake'}}</small></div>
-<div><b>{{'Updated' if c.success and c.paint else 'Unconfirmed'}}</b><small>{{c.pct|string ~ '%' if c.pct is defined else '—'}} · {{c.drift or '—'}}</small></div></div>{% endfor %}</details>
+<div><b>{{'Updated' if c.success and c.paint else 'Cached' if c.cached else 'Unconfirmed'}}</b><small>{{c.pct|string ~ '%' if c.pct is defined else '—'}} · {{c.drift or '—'}}</small></div></div>{% endfor %}</details>
 {% else %}<small>No sessions recorded.</small>{% endfor %}</section>
-<details><summary>Diagnostic log</summary><small>Latest 80 selected events · local time</small>
+<details><summary>Display {{panel}} diagnostic log</summary><small>Latest 80 selected events · {{now.tzinfo}}</small>
 {% for at,line in events %}<code><time>{{at.strftime('%b %-d · %H:%M:%S')}}</time>{{line}}</code>{% endfor %}</details>
-<small>Read-only. Refresh checks the server’s logs without waking the display. Battery levels are sampled during app activity.</small>
+</details><small>Read-only. Refresh checks the server’s logs without waking the display. Battery levels are sampled during app activity.</small>
 </main></body></html>

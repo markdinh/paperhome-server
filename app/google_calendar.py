@@ -1,3 +1,4 @@
+from runtime import SITE
 import base64
 import hashlib
 import secrets
@@ -362,7 +363,7 @@ async def selection(
             item.get("account") not in accounts
             or not item.get("id")
             or item.get("owner") not in (
-                "Person A", "Person B", "Shared"
+                *SITE["owners"], "Shared"
             )
         ):
             raise HTTPException(400, "Invalid calendar selection")

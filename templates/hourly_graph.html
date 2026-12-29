@@ -1,0 +1,22 @@
+{# Fixed 1440-unit viewBox, shared across the two display orientations. #}
+<svg class="outlook" viewBox="0 0 1440 300" preserveAspectRatio="none" role="img" aria-label="Hourly chance of rain and wind speed in miles per hour" style="display:block;text-shadow:none;font-weight:650">
+<path d="M70 299H1370 M228 154H1370" stroke="#163e3a" stroke-width="2"/>
+<g font-size="42" font-family="Editorial" font-weight="540" fill="#163e3a">
+<text x="70" y="102">Rain</text><text x="70" y="209">Wind</text>
+</g>
+<g font-size="23" font-weight="780">
+<text x="70" y="139" fill="#165884">CHANCE</text><text x="70" y="246" fill="#a33c15">MPH</text>
+</g>
+<polyline points="{% for row in hourly_graph %}{{228+(loop.index0+0.5)*95}},{{240-row.wind*75/wind_scale}} {% endfor %}" fill="none" stroke="#a33c15" stroke-width="6" stroke-linejoin="round"/>
+{% for row in hourly_graph %}
+{% set y=153-row.rain*0.83 %}
+<g transform="translate({{228+(loop.index0+0.5)*95}},0)" text-anchor="middle">
+{% if row.midnight %}<path d="M-47 17V272" stroke="#738880" stroke-width="3"/>{% endif %}
+<text y="41" font-size="24" fill="#163e3a">{{row.label}}</text>
+<rect x="-23" y="{{y}}" width="46" height="{{153-y}}" rx="3" fill="#165884"/>
+<text y="{{y-8}}" font-size="27" fill="#165884">{{row.rain}}%</text>
+<circle cy="{{240-row.wind*75/wind_scale}}" r="9" fill="#a33c15" stroke="#f3ebda" stroke-width="3"/>
+<text y="268" font-size="31" fill="#a33c15">{{row.wind}}</text>
+</g>
+{% endfor %}
+</svg>

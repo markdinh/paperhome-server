@@ -25,4 +25,18 @@
 __pycache__/
 *.py[cod]
 *.bak*
+themes/.archive/
+
+/ssh.local.conf
+*.local.json
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db*
+/.codex/config.toml
 .DS_Store
+# Household-only material never belongs in this repository
+/private/
+/backups/
+/ssh.conf

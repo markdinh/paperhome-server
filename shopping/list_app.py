@@ -12,10 +12,14 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from html import escape
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
+from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
+config_path = ROOT / "public.local.json"
+PUBLIC = json.loads((config_path if config_path.exists() else ROOT / "public.example.json").read_text())
 ACCESS = Path(os.getenv("SHOP_ACCESS", str(ROOT.parent/"data/private/shop-access/current.json")))
 DB = Path(os.getenv("SHOP_DB", str(ROOT.parent/"data/private/shop/list.db")))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -40,7 +44,7 @@ async def privacy(request: Request, call_next):
 
 @app.get("/")
 def page():
-    return FileResponse(ROOT/"index.html")
+    return HTMLResponse((ROOT/"index.html").read_text().replace("__PUBLIC_PLACE__", escape(PUBLIC["place"])))
 
 
 @app.get("/list.js")
@@ -79,15 +83,15 @@ def authorize(request: Request, response: Response):
         cfg = json.loads(ACCESS.read_text())
     except (OSError, ValueError):
         cfg = {}
-    today = datetime.now(ZoneInfo(os.getenv("PAPERHOME_TIMEZONE","UTC"))).date().isoformat()
+    today = datetime.now(ZoneInfo(PUBLIC["timezone"])).date().isoformat()
     if (not token or not cfg.get("enabled")
             or not cfg["arrival"] <= today <= cfg["departure"]
             or not hmac.compare_digest(cfg["digest"], hashlib.sha256(token.encode()).hexdigest())):
         raise HTTPException(403, "Scan the current shopping code in the guest suite.")
     # Safari copies this first-party cookie into the installed Home Screen app.
     # Every request still checks the current digest and local check-out date.
-    if header and app_request and request.method == "GET" and request.url.hostname == os.getenv("PAPERHOME_SHOP_COOKIE_HOST"):
-        end = datetime.fromisoformat(cfg["departure"]).replace(tzinfo=ZoneInfo(os.getenv("PAPERHOME_TIMEZONE","UTC"))) + timedelta(days=1)
+    if header and app_request and request.method == "GET" and request.url.hostname == urlsplit(PUBLIC["public_shop"]).hostname:
+        end = datetime.fromisoformat(cfg["departure"]).replace(tzinfo=ZoneInfo(PUBLIC["timezone"])) + timedelta(days=1)
         response.set_cookie(COOKIE, token, secure=True, httponly=True, samesite="strict",
                             path="/", max_age=max(1,int(end.timestamp()-datetime.now().timestamp())))
     return cfg["stay"]
@@ -172,7 +176,7 @@ def clear_one(key: str, stay=Depends(authorize)):
 
 @app.get('/dining')
 def dining_page():
-    return FileResponse(ROOT/'dining.html')
+    return HTMLResponse((ROOT/"dining.html").read_text().replace("__PUBLIC_PLACE__", escape(PUBLIC["place"])))
 
 
 @app.get('/api/dining')

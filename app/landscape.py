@@ -17,7 +17,14 @@ def render_landscape(browser, env, data, output):
         try:
             page.goto(path.as_uri()); page.evaluate('document.fonts.ready')
             page.wait_for_selector('html[data-layout=ready]',state='attached',timeout=10000)
+            from main_profiles import apply_main_profile
+            apply_main_profile(page)
             page.screenshot(path=str(tmp/'full.png'),animations='disabled')
+            try:
+                from layout_review import capture
+                capture(page, tmp/'full.png', 2, data['edition']['period'], output)
+            except Exception as exc:
+                print("Review unavailable", type(exc).__name__, flush=True)
         finally: page.close()
         final=tmp/'full.png'
         if mode=='native':

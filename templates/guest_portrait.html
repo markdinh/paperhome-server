@@ -76,6 +76,7 @@ hr{border:0;border-top:3px solid #607870;margin:40px 0 35px}
 footer{bottom:39px}
 .stay.now{box-shadow:0 0 0 3px #194d49 inset}
 .end.now{box-shadow:0 0 0 6px #eabb7c inset}
+{% if tides %}{% include 'coastal_tides.css' %}{% endif %}
 </style>
 {% from 'icons.html' import icon %}
 {% macro temp(v) %}{{v if v is number else '—'}}°{% endmacro %}
@@ -102,7 +103,7 @@ footer{bottom:39px}
 <div class="welcome"><div class="fit">{{text}}{{',' if name else ''}}</div>
 {% if name %}<div class="fit guest-names">{{name}}</div>{% endif %}</div>
 {% endmacro %}
-<body class="{{mode}}">
+<body class="{{mode}}"{% if mode=='night' and picture %} data-luminous{% endif %}>
 <header><span>{{scene}} &nbsp; / &nbsp; Guest suite</span><span>{{today.strftime('%A  %-d %b %Y')}}</span></header>
 {% if mode=='am' %}
 <div class="pair">{{greeting('Welcome' if name else 'Good morning')}}
@@ -110,6 +111,7 @@ footer{bottom:39px}
 <div class="art"></div>
 <div class="pair"><h3>The week ahead</h3><small>{{today.strftime('%b %-d')}} – {{dates[dates.index(today)+6].strftime('%b %-d')}}</small></div>
 <div class="week">{% for day in week %}<div>{{day.day}}{{icon(day.icon,75)}}{{temp(day.high)}} / {{temp(day.low)}}</div>{% endfor %}</div>
+{% if tides %}{% include 'coastal_tides.html' %}{% endif %}
 <hr><div class="cols"><div class="news {{'compact' if news|length>4 else ''}}">
 {% if news %}<h3>Morning headlines</h3>
 {% for item in news %}<div class="story"><div class="kicker">{{item.region}}</div>{{item.title}}</div>{% endfor %}
@@ -120,6 +122,7 @@ footer{bottom:39px}
 {% elif mode=='pm' %}
 <div class="art"></div>
 <div class="pair">{% if name %}{{greeting('Good afternoon')}}{% else %}<h1>This afternoon.</h1>{% endif %}<em>{{temp(weather.high)}} / {{temp(weather.low)}}</em></div>
+{% if tides %}{% include 'coastal_tides.html' %}{% endif %}
 <hr><div class="cols"><div><h3>Nearby dining</h3>
 {% for row in dining %}<div class="place"><div class="clip">{{row[0]}}</div><p>{{row[1]}}{% if row[2] %} &nbsp; / &nbsp; {{row[2]}}{% endif %}</p></div>{% endfor %}
 <div class="row"><img class="qr" src="{{dining_qr}}"><div>Explore the dining guide<p class="desc">Scan for more places nearby</p></div></div>
@@ -129,10 +132,11 @@ footer{bottom:39px}
 {{greeting('Good evening')}}
 <div class="bottom"><div class="pair"><h2>Tomorrow</h2>{% if tomorrow %}<h3>H {{temp(tomorrow.high)}} / L {{temp(tomorrow.low)}}</h3>{% endif %}</div>
 <div style="margin:20px 0">{% if tomorrow %}{{tomorrow.condition or ''}}{% if tomorrow.night_label %} · {{tomorrow.night_label}} overnight{% endif %}{% if tomorrow.rain is number %} · {{tomorrow.rain|round|int}}% rain{% endif %}{% if tomorrow.wind is number and tomorrow.wind_unit %} · Wind {{tomorrow.wind|round|int}} {{tomorrow.wind_unit}}{% endif %}{% else %}Forecast unavailable{% endif %}</div>
+{% if tides %}{% include 'coastal_tides.html' %}{% endif %}
 <hr><div class="pair">{{wifi()}}{{contact()}}</div>
 {% if picture %}<hr><div class="pair"><em class="clip">{{picture.caption.split('. ')[0]}}</em><small style="color:#ffda8a;flex:none">Photo of the day</small></div>{% endif %}</div>
 {% endif %}
-<footer>{% if mode=='night' and picture %}{{picture.credit}} · Cropped{% else %}{{today.strftime('%B')}} &nbsp; / &nbsp; Guest suite{% endif %}<span>Updated {{updated}}</span></footer>
+<footer>{% if mode=='night' and picture %}{{picture.credit}}{% if not picture.uncropped %} · Cropped{% endif %}{% else %}{{today.strftime('%B')}} &nbsp; / &nbsp; Guest suite{% endif %}<span>Updated {{updated}}</span></footer>
 <script>
 window.addEventListener('load',async()=>{
  await document.fonts.ready
@@ -149,6 +153,11 @@ window.addEventListener('load',async()=>{
    for(let i=1;i<items.length;i++){
      if(items[i].offsetTop>items[i-1].offsetTop) items[i].before(document.createElement('br'))
    }
+ }
+ if(news && document.querySelector('.tides')){
+   news.style.height='auto'
+   news.style.maxHeight='710px'
+   while(news.scrollHeight>news.clientHeight+2 && news.querySelectorAll('.story').length>1) news.lastElementChild.remove()
  }
  const last=document.querySelector('footer').previousElementSibling
  if(last.getBoundingClientRect().bottom>document.querySelector('footer').offsetTop-15){

@@ -184,8 +184,8 @@ body {
   display: inline-block;
   flex-shrink: 0;
 }
-.person-a { background: var(--blue); }
-.person-b { background: var(--green); }
+.owner0 { background: var(--blue); }
+.owner1 { background: var(--green); }
 .shared { background: var(--black); }
 
 .calendar-weekdays {
@@ -692,8 +692,8 @@ body {
   <div class="calendar-heading">
     <div class="section-title">{{ month_label }}</div>
     <div class="legend">
-      <span><i class="dot person-a"></i>Person A</span>
-      <span><i class="dot person-b"></i>Person B</span>
+      <span><i class="dot owner0"></i>{{owners[0]}}</span>
+      <span><i class="dot owner1"></i>{{owners[1]}}</span>
       <span><i class="dot shared"></i>Shared</span>
     </div>
   </div>
@@ -713,7 +713,7 @@ body {
         {% if day.recurring_count %}
         <div class="recurring-indicator">
           {% for owner in day.recurring_owners %}
-          <i class="dot {{ owner|lower|replace(" ", "-") }}"></i>
+          <i class="dot {{ owner_class(owner) }}"></i>
           {% endfor %}
           <span>↻{{ day.recurring_count }}</span>
         </div>
@@ -721,7 +721,7 @@ body {
       </div>
       {% for event in day.events %}
       <div class="calendar-event">
-        <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+        <i class="dot {{ owner_class(event.owner) }}"></i>
         <span>{{ event.title }}</span>
       </div>
       {% endfor %}
@@ -743,7 +743,7 @@ body {
   <div class="upcoming-list">
     {% for event in upcoming_events %}
     <div class="upcoming-item">
-      <i class="dot {{ event.owner|lower|replace(" ", "-") }}"></i>
+      <i class="dot {{ owner_class(event.owner) }}"></i>
       <div class="upcoming-label">
         {% if event.is_today %}
         <span class="today-chip">{{ event.label }}</span>
@@ -798,7 +798,7 @@ body {
       <div class="empty-groceries">
         Grocery source still to be finalized.<br>
         This panel is ready for Apple Reminders, Home Assistant to-do lists,
-        or another shared list source after configuration.
+        or another shared list source once you and {{owners[1]}} decide.
       </div>
       {% endif %}
     </div>

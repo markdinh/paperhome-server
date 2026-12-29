@@ -1,0 +1,2 @@
+# Fetch only missing Commons renditions outside the scheduled rendering path.
+3 * * * * paperhome cd /opt/paperhome/app && /usr/bin/flock -n ../data/private/photo.lock /usr/bin/timeout 180 ../venv/bin/python daily_photo.py 2>&1 | /usr/bin/logger -t paperhome-photo

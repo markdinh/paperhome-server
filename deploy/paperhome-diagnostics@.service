@@ -1,0 +1,20 @@
+[Unit]
+Description=PaperHome Tizen decoded diagnostic events for %i
+After=paperhome-tizen.service
+Wants=paperhome-tizen.service
+
+[Service]
+DynamicUser=yes
+StandardInput=file:/var/log/paperhome/tizen.log
+StandardOutput=append:/var/log/paperhome/tizen-diagnostics-%i.log
+StandardError=journal
+ExecStart=/usr/bin/python3 -u /usr/local/lib/paperhome/diagnostics.py %i
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

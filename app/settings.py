@@ -1,5 +1,6 @@
-from runtime import BASE
+from runtime import BASE, SITE
 import sys
+from html import escape
 import json
 import secrets
 import sqlite3
@@ -91,12 +92,24 @@ def verify_csrf(request):
         raise HTTPException(403, "Invalid request token")
 
 
+def local_feed_options():
+    from guest import LOCAL_FEEDS
+    return "".join(f"<option>{escape(name)}</option>" for name in LOCAL_FEEDS)
+
+
 @router.get("/", response_class=HTMLResponse)
 def settings_page(_=Depends(authenticate)):
     return HTMLResponse(
         (BASE / "templates/settings.html")
         .read_text()
         .replace("__CSRF__", CSRF)
+        .replace("__LOCAL_FEED_OPTIONS__", local_feed_options())
+        .replace("__OWNERS__", json.dumps([*SITE["owners"], "Shared"]).replace("<", r"\u003c"))
+        .replace("__PLACE_JS__", json.dumps(SITE["location"]).replace("<", r"\u003c"))
+        .replace("__PLACE__", escape(SITE["location"]))
+        .replace("__ZONE__", escape(SITE["timezone"]))
+        .replace("__SHOP_URL__", escape(SITE["public_shop"]))
+        .replace("__SHOP_HOST__", escape(urlsplit(SITE["public_shop"]).netloc))
         .replace("__VERSION__", (BASE / "VERSION").read_text().strip()),
         headers={"Cache-Control": "no-store"}
     )

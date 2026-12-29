@@ -1,0 +1,26 @@
+[Unit]
+Description=PaperHome guest shopping list (8091)
+After=network.target
+
+[Service]
+User=paperhome-shop
+Group=paperhome-shop
+StateDirectory=paperhome-shop
+StateDirectoryMode=0700
+WorkingDirectory=/opt/paperhome-shop
+ExecStart=/opt/paperhome-shop/venv/bin/python -m uvicorn list_app:app --host 0.0.0.0 --port 8091 --no-access-log --no-proxy-headers --limit-concurrency 50
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/paperhome-access/changed
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+InaccessiblePaths=/opt/paperhome /etc/paperhome /opt/paperhome-tizen /var/log/paperhome
+
+[Install]
+WantedBy=multi-user.target

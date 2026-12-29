@@ -1,4 +1,4 @@
-from runtime import BASE, CHROMIUM, TZ
+from runtime import BASE, CHROMIUM, SITE
 import calendar
 import json
 from datetime import datetime, timedelta
@@ -14,16 +14,18 @@ from playwright.sync_api import sync_playwright
 OUTPUT = BASE / "output"
 WIDTH, HEIGHT = 1440, 2560
 
-now = datetime.now(TZ)
+now = datetime.now(ZoneInfo(SITE["timezone"]))
 today = now.date()
 
 data = json.loads(
     (BASE / "data/dashboard.json").read_text()
 )
 
+data.setdefault("location", SITE["location"])
 # PaperHome live data integration
 live_cache = BASE / "data/private/ha_cache.json"
 
+cached = {}
 if live_cache.exists():
     cached = json.loads(live_cache.read_text())
 
@@ -113,6 +115,9 @@ env = Environment(
     autoescape=select_autoescape(["html"])
 )
 
+owners = SITE["owners"]
+env.globals.update(owners=owners, owner_class=lambda owner:
+                   "owner" + str(owners.index(owner)) if owner in owners else "shared")
 template_name = "dashboard_rich.html"
 try:
     html = env.get_template(template_name).render(**data)
@@ -131,7 +136,7 @@ data["typeface"] = render_style()
 from daily_weather import retain_daily_forecast
 retain_daily_forecast(data, now)
 from guest import stories
-data["news"]=stories(now)
+data["news"]=stories(now) if now.hour < 12 and not theme["night"] else []
 data["short_date"]=now.strftime("%a, %b %-d").replace("Tue,", "Tues,")
 from render_fingerprint import begin_render
 
@@ -139,7 +144,17 @@ from render_fingerprint import begin_render
 # Calendar rows retain their actual local times and recurring-event filters.
 from editorial import portrait_context
 data["edition"] = portrait_context(data, now, theme["night"])
-data["editorial_serif"] = font_uri("sourceserif4")
+from hourly_outlook import context as hourly_context
+data.update(hourly_context(cached, now, theme["night"]))
+data["editorial_serif"] = (BASE / "assets/fonts/sourceserif4.ttf").as_uri()
+
+
+if data["edition"]["period"] == "evening":
+    from evening_pair import attach
+    from theme_manager import prefs
+    attach(data,prefs()["evening_mode"])
+    if not data.get("wide_edition"):
+        data["news"]=stories(now)
 
 candidate, fingerprint = begin_render(BASE, OUTPUT, env, data)
 html = env.get_template("dashboard_themed.html").render(**data)
@@ -164,10 +179,17 @@ with sync_playwright() as p:
         )
         page.goto(html_tmp.as_uri())
         page.wait_for_selector("html[data-layout=ready]", state="attached", timeout=15000)
+        from main_profiles import apply_main_profile
+        apply_main_profile(page)
         page.screenshot(
             path=str(OUTPUT / "render.tmp.png"),
             animations="disabled"
         )
+        try:
+            from layout_review import capture
+            capture(page, OUTPUT/'render.tmp.png', 1, data['edition']['period'], OUTPUT)
+        except Exception as exc:
+            print("Review unavailable", type(exc).__name__, flush=True)
         page.close()
         try:
             from landscape import render_landscape

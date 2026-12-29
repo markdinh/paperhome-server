@@ -1,2 +1,9 @@
+{% if wide_edition is defined and wide_edition.photo %}
+{% set edition = wide_edition %}
+{% include "dashboard_themed.html" %}
+{% elif edition is defined and edition.period in ('morning','afternoon') %}
+{% include "landscape_day.html" %}
+{% else %}
 {% set suite_mode = false %}
 {% include "paper.html" %}
+{% endif %}

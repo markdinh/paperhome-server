@@ -2,6 +2,7 @@
 {% set t = typeface %}
 {% set e = edition %}
 {% set d = e.date %}
+{% set frame = evening_mode|default('editorial') if e.period=='evening' and e.photo else 'editorial' %}
 {% macro empty_day(day) -%}
 {{ 'No events ' ~ day if calendar_ready and not calendar_errors else 'Calendar unavailable' }}
 {%- endmacro %}
@@ -55,7 +56,7 @@ strong{display:block;color:var(--accent);font-size:{{t.time*1.35}}px;margin-bott
 .columns h2{flex:none;margin-bottom:42px}
 .columns .rows{flex:1;min-height:0;display:flex;flex-direction:column}
 .columns article{flex:1 0 auto;max-height:190px}
-.home{font-size:{{t.shopping*1.2}}px;margin-top:24px;min-height:2.4em;max-height:6em;overflow-wrap:anywhere}
+.home{font-size:{{t.shopping*1.2}}px;margin-top:24px;line-height:1.32}
 .afternoon h1{font-size:{{t.headline*1.34}}px;margin:45px 0}
 .afternoon hr{margin:75px 0 28px}
 .afternoon h2{font-size:{{t.section*1.2}}px;margin-bottom:14px}
@@ -84,12 +85,19 @@ footer{position:absolute;bottom:35px;right:82px;font-size:{{t.details}}px;color:
 .month .today{outline:4px solid #153c39;outline-offset:-3px}
 .lower .countdown{width:auto;margin-top:38px}
 .lower .countdown i{font-size:{{t.section*1.23}}px;margin-bottom:8px}
-.home span{display:inline-block;max-width:100%;white-space:normal;vertical-align:top}
-.home span+span:not(.start):before{content:"/";margin:0 .55em;color:var(--muted)}
+.home .list-line{display:flex;align-items:baseline}
+.home span{flex:none;max-width:100%}
+.shopping-title{display:flex;align-items:baseline;justify-content:space-between}
+.shopping-title small{color:var(--accent);text-transform:none}
+.home span+span:before{content:"/";margin:0 .55em;color:var(--muted)}
 .columns .month{width:100%;flex:none;margin-top:30px}
-.columns section:first-child .rows{flex:1 1 auto}
-.columns section:first-child article{flex:none}
-.columns article{padding-bottom:20px}
+.columns .today{flex:none}
+.columns article{flex:none;padding-bottom:20px}
+.columns h2{margin-bottom:24px}
+.columns .horizon{border-top:3px solid var(--muted);padding-top:24px;margin-top:18px}
+.briefing{flex:1;min-height:0;display:flex;flex-direction:column;gap:20px;justify-content:space-between}
+.briefing .story{flex:none;overflow-wrap:anywhere;font:{{t.calendar_weight}} {{t.event*1.16}}px/1.2 "{{t.calendar}}",sans-serif}
+.briefing small{color:var(--accent);font-size:{{t.details*1.1}}px;letter-spacing:.045em;margin-right:12px}
 {% if e.photo %}
 .evening{background:linear-gradient(rgba(6,28,45,{{e.photo.shade.top}}) 6%,transparent 24%,
  transparent 54%,rgba(7,30,46,{{e.photo.shade.bottom}}) 70%,rgba(6,26,44,{{e.photo.shade.bottom+0.08}})),url("{{e.photo.image}}") 35% 47%/cover;
@@ -101,6 +109,32 @@ footer{position:absolute;bottom:35px;right:82px;font-size:{{t.details}}px;color:
 .summary .milestone{margin-top:26px;color:var(--accent);font:italic {{t.section}}px/1.2 Editorial,serif;white-space:nowrap}
 .evening .summary{position:absolute;bottom:225px;width:1276px}
 {% if e.period=='evening' and not e.photo %}.evening img{height:1660px}{% endif %}
+
+{% if e.period=='evening' and e.photo %}
+body.evening{height:100vh;background-position:center,center 39%}
+@media(orientation:landscape){
+.evening .summary,.evening .credit{width:calc(100vw - 164px)}
+.evening article,.evening .milestone{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+{% if frame!='editorial' %}
+body.evening{background-image:url("{{e.photo.image}}");background-size:cover;background-position:center 39%}
+#gallery{display:flex;position:absolute;inset:auto 0 0;flex-direction:column;justify-content:flex-end;padding:0 78px 74px;padding-top:190px;background:linear-gradient(transparent,rgba(3,18,25,.68) 190px,rgba(3,16,24,.86));color:#fffdf6;font:{{t.body_weight}} {{[48,[38,t.event*1.15]|max]|min}}px "{{t.body}}";text-shadow:0 2px 6px #0007}
+#gallery h2{font:italic 530 71px/1.18 Editorial;letter-spacing:-1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;margin:0}
+#gallery section{display:flex;align-items:baseline;gap:36px;justify-content:space-between;border-bottom:2px solid #fffb;margin-bottom:22px;padding-bottom:24px}
+#gallery small{white-space:nowrap;font:700 32px "{{t.heading}}";letter-spacing:3px;color:#ffdf9b}
+#gallery aside{display:flex;gap:40px;justify-content:space-between}
+#gallery aside div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gallery b{color:#ffdf9b;font-weight:600}
+@media(orientation:portrait){ #gallery section{flex-direction:column;gap:16px}#gallery aside{flex-direction:column;gap:10px}}
+{% endif %}{% endif %}
+{% if hourly_graph %}
+.outlook{width:1440px;height:300px;margin-left:-82px}
+.morning img{height:{{[225,e.height-304]|max}}px}
+.morning .outlook + hr{border:0;margin:0 0 32px}
+.afternoon img{height:{{[260,e.height-194-([100+([0,e.remaining|length+e.tomorrow|length-2]|max)*75,300]|min)]|max}}px}
+{% endif %}
+{% if nws_summary and frame=='gallery' %}
+#gallery .narrative{font-size:36px;line-height:1.25;margin-top:14px;color:#fffdf6;max-width:100%;font-weight:550}
+{% endif %}
 </style>
 <body class="{{e.period}}">
 {% macro month() %}
@@ -143,17 +177,24 @@ footer{position:absolute;bottom:35px;right:82px;font-size:{{t.details}}px;color:
 </div>
 {{week()}}
 {{art()}}
+{% if hourly_graph %}{% include "hourly_graph.html" %}{% endif %}
 <hr>
 <div class="columns">
-<section><h2>The day ahead</h2>{{agenda(e.remaining,'today')}}{{month()}}</section>
-<section><h2>On the horizon</h2>{{agenda(e.horizon or ([e.first] if e.first else []),'future')}}</section>
+<section><h2>The Day Ahead</h2>{{agenda(e.remaining,'today','today')}}
+<h2 class="horizon">On the Horizon</h2>{{agenda(e.horizon or ([e.first] if e.first else []),'future')}}</section>
+<section><h2>Morning Briefing</h2>
+<div class="briefing">
+{% for story in news %}<div class="story"><small>{{story.region}}</small>{{story.title}}</div>{% endfor %}
+{% if not news %}<div class="story">No headlines available</div>{% endif %}
+</div>{{month()}}</section>
 </div>
 <hr>
-<h2>Shopping</h2>
+<div class="shopping-title"><h2>Shopping</h2><small></small></div>
 <div class="home">{% for name in e.groceries %}<span>{{name}}</span>{% else %}No items to buy{% endfor %}</div>
 {% elif e.period=='afternoon' %}
 <header><span>{{weekday}} &nbsp;/&nbsp; {{d.strftime('%-d %B')}}</span>{{range_label(weather)}}</header>
 {{art()}}
+{% if hourly_graph %}{% include "hourly_graph.html" %}{% endif %}
 {{week()}}
 <h1>{{'This evening.' if e.remaining and not e.remaining[0].all_day and e.remaining[0].start_dt.hour >= 17 else 'The rest of today.'}}</h1>
 {{agenda(e.remaining)}}
@@ -162,7 +203,16 @@ footer{position:absolute;bottom:35px;right:82px;font-size:{{t.details}}px;color:
 {{agenda(e.tomorrow or ([e.first] if e.first else []),'line','next')}}
 {% if e.later %}<div class="countdown"><i>{{e.later[0]}}</i>{{e.later[1]}}</div>{% endif %}
 </div>{{month()}}</div>
-{% else %}
+{% elif frame=='gallery' %}
+<div id="gallery">
+<section><h2>{{ e.photo.short_caption or (e.photo.caption or 'Photo of the day')|truncate(45,false,'…') }}</h2><small>{{d.strftime('%A  %-d %B')|upper}}</small></section>
+<aside>
+{% if e.forecast %}<div><b>Tomorrow</b> &nbsp; {{temp(e.high)}} / {{temp(e.low)}}{% if e.forecast.condition and not nws_summary %} &nbsp; · &nbsp; {{e.forecast.condition}}{% endif %}</div>{% endif %}
+{% if e.first %}<div><b>{{e.first.time}}</b> &nbsp; {{e.first.title}}</div>{% endif %}
+</aside>
+{% if nws_summary %}<div class="narrative">{{nws_summary|e}}</div>{% endif %}
+</div>
+{% elif frame=='editorial' %}
 <div class="mast"><header><span>{{location.split(',')[0]}}</span>{{d.strftime('%-d %b %Y')}}</header>
 </div>
 {% if not e.photo %}{{art()}}{% endif %}
@@ -180,9 +230,9 @@ footer{position:absolute;bottom:35px;right:82px;font-size:{{t.details}}px;color:
 {% if e.later %}<div class="milestone">{{e.later[0]}} &nbsp; {{e.later[1]}}</div>{% endif %}
 </div>
 {% if e.photo %}<div class="credit"><div>{{e.photo.caption.split('. ')[0] if e.photo.caption else 'Photo of the day'}}</div>
-{{e.photo.credit}} · Cropped</div>{% endif %}
+{{e.photo.credit}}{% if not e.photo.uncropped %} · Cropped{% endif %}</div>{% endif %}
 {% endif %}
-<footer>{% if calendar_errors %}Some calendars could not sync. · {% endif %}Generated {{updated}}</footer>
+{% if frame=='editorial' %}<footer>{% if calendar_errors %}Some calendars could not sync. · {% endif %}Generated {{updated}}</footer>{% endif %}
 <script>
 document.fonts.ready.then(()=>{
   function fit(box,limit){
@@ -208,25 +258,70 @@ document.fonts.ready.then(()=>{
   }
   const shopping=document.querySelector('.home')
   if(shopping){
-    const items=shopping.querySelectorAll('span')
-    for(let i=1;i<items.length;i++){
-      if(items[i].offsetTop>items[i-1].offsetTop){ items[i].before(document.createElement('br')); items[i].classList.add('start') }
+    // Pack complete items before sizing either column. Measure the actual font and slash.
+    const items=[...shopping.querySelectorAll('span')]
+    if(items.length){
+      const chars=new Intl.Segmenter(undefined,{granularity:'grapheme'})
+      shopping.replaceChildren()
+      function newLine(){
+        const line=document.createElement('div')
+        line.className='list-line'
+        shopping.append(line)
+        return line
+      }
+      let line=newLine()
+      for(const [index,item] of items.entries()){
+        const text=Array.from(chars.segment(item.textContent.trim()),s=>s.segment)
+        if(text.length>20) item.textContent=text.slice(0,20).join('').trimEnd()+'...'
+        line.append(item)
+        if(line.scrollWidth>line.clientWidth){
+          item.remove()
+          if(shopping.childElementCount===3){
+            document.querySelector('.shopping-title small').textContent='+'+(items.length-index)+' more'
+            break
+          }
+          line=newLine()
+          line.append(item)
+        }
+      }
     }
-    const todayCount=document.querySelector('.columns .rows').childElementCount
-    shopping.style.maxHeight=todayCount<=2 ? '8.4em' : '6em'
-    fit(shopping,shopping.clientHeight)
-    // Measure after wrapping groceries. Give the remaining space to both agendas.
+    // Keep today's first five events, one upcoming event and the calendar visible.
     const columns=document.querySelector('.columns')
-    const footer=document.querySelector('footer')
-    const available=columns.offsetHeight+footer.offsetTop-shopping.getBoundingClientRect().bottom-55
-    const left=columns.firstElementChild
-    const minHeight=left.querySelector('h2').offsetHeight+42+
-      (left.querySelector('.month')?.offsetHeight || 0)+30+left.querySelector('article').offsetHeight
-    if(available<minHeight){
-      const art=document.querySelector('img')
-      art.style.height=Math.max(120,art.offsetHeight-(minHeight-available))+'px'
+    const [left,right]=columns.children
+    const available=columns.offsetHeight+document.querySelector('footer').offsetTop-shopping.getBoundingClientRect().bottom-55
+    const today=left.querySelector('.today')
+    const future=left.lastElementChild
+    const briefing=right.querySelector('.briefing')
+    const art=document.querySelector('img')
+    const height=el=>el.getBoundingClientRect().height
+    const reserve=height(left.querySelector('h2'))+height(left.querySelector('.horizon'))+66+height(future.firstElementChild)+14
+    const events=[...today.children].slice(0,5).reduce((n,row)=>n+height(row),0)
+    const required=Math.max(reserve+events,height(right.querySelector('h2'))+54+(right.querySelector('.month')?.offsetHeight||0)+250)
+    const grow=Math.min(Math.max(0,required-available),Math.max(0,art.offsetHeight-120))
+    art.style.height=(art.offsetHeight-grow)+'px'
+    const space=available+grow
+    today.style.maxHeight=Math.max(height(today.firstElementChild)+6,space-reserve+6)+'px'
+    fit(today,today.clientHeight)
+    for(const section of columns.children) section.style.height=space+'px'
+    // Maximize complete headlines, preserving feed order and favoring earlier ties.
+    const stories=[...briefing.children]
+    const gap=parseFloat(getComputedStyle(briefing).rowGap)
+    const room=height(briefing)
+    const sizes=stories.map(height)
+    let best=0, count=0
+    // The two feeds return at most five stories each.
+    for(let mask=1;mask<(1<<stories.length);mask++){
+      let used=0, n=0
+      for(let i=0;i<stories.length;i++){
+        if(mask & (1<<(stories.length-i-1))){
+          used+=sizes[i]+(n ? gap : 0)
+          n++
+        }
+      }
+      if(used<=room && n>=count){best=mask; count=n}
     }
-    for(const section of columns.children) section.style.height=Math.max(minHeight,available)+'px'
+    stories.forEach((story,i)=>{if(!(best & (1<<(stories.length-i-1)))) story.remove()})
+    if(!briefing.childElementCount) briefing.previousElementSibling.remove()
   }
   for(const box of document.querySelectorAll('.rows')) fit(box,box.clientHeight)
   document.documentElement.dataset.layout='ready'

@@ -1,4 +1,4 @@
-from runtime import BASE, TZ, TZ_NAME
+from runtime import SITE
 import json
 from datetime import datetime, timedelta, time
 from pathlib import Path
@@ -10,6 +10,10 @@ import httpx
 from settings import load_settings
 from google_calendar import refresh_access, API_URL
 
+from runtime import BASE
+CACHE = BASE / "data/private/calendar_cache.json"
+TZ = ZoneInfo(SITE["timezone"])
+
 
 CACHE = BASE / "data/private/calendar_cache.json"
 def parse_date(value):
@@ -20,7 +24,7 @@ def parse_date(value):
         if dt.tzinfo is None:
             dt = dt.replace(
                 tzinfo=ZoneInfo(
-                    value.get("timeZone", TZ_NAME)
+                    value.get("timeZone", SITE["timezone"])
                 )
             )
         return dt.astimezone(TZ)
@@ -100,7 +104,7 @@ def fetch_events(client, selected, access, start, end):
             "showDeleted": "false",
             "orderBy": "startTime",
             "maxResults": 2500,
-            "timeZone": TZ_NAME
+            "timeZone": SITE["timezone"]
         }
 
         if page:

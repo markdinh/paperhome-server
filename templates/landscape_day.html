@@ -1,0 +1,187 @@
+<!doctype html><meta charset="utf-8">
+{% from "icons.html" import icon %}
+{% set e=edition %}{% set t=typeface %}{% set am=e.period=='morning' %}
+{% set adaptive=adaptive_layout|default(true) %}
+{% set art={'minimal':-1,'prominent':1}.get(artwork_prominence,0) %}
+{% set n=e.remaining|length %}{% set later=e.tomorrow|length %}
+{% set load=[n,[e.horizon|length,4]|min]|max %}
+{% set extra=[3,[0,n+later-2]|max]|min if adaptive else 0 %}
+{% set width=1570+art*95-extra*104+(75 if adaptive and n+later==0 else 0) %}
+{% set height=461+art*50+([85, [ -130, (3-load)*55 ]|max]|min if adaptive else 0) %}
+<style>
+{% for name,url in t.fonts.items() %}
+@font-face{font-family:"{{name}}";src:url("{{url}}");font-weight:100 900}
+{% endfor %}
+@font-face{font-family:Editorial;src:url("{{editorial_serif}}");font-weight:100 900}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{width:2560px;height:1440px;position:relative;background:#f3ebda;color:#153c39;font:{{t.body_weight}} {{t.event*1.35}}px/1.18 "{{t.body}}";overflow:hidden}
+h1,h2,i{font:440 {{t.section*1.16}}px/1.1 Editorial,serif;letter-spacing:-.03em;white-space:nowrap}
+b,small,header,footer{font:{{t.heading_weight}} {{t.time*1.15}}px/1.2 "{{t.heading}}";color:#4a665d;text-transform:uppercase;letter-spacing:1px}
+b{color:#ab4923}
+.hero{position:absolute;object-fit:cover;object-position:50% 49%}
+.am{--art:{{height}}px;--bottom:189px}
+.am .hero{top:56px;right:72px;width:1460px;height:var(--art)}
+.mast{position:absolute;top:56px;height:var(--art);left:74px;width:902px;display:flex;flex-direction:column;justify-content:space-around}
+.mast header{font-size:38px;letter-spacing:4px}
+.mast h1{font-size:min({{t.headline*1.58}}px,calc(var(--art)*.41));letter-spacing:-.045em}
+.mast span{font-size:{{t.event*1.5}}px;white-space:nowrap}
+.week{position:absolute;display:flex;left:72px;right:72px;top:calc(var(--art) + 109px);border-block:3px solid #57746a;height:152px;align-items:center;justify-content:space-between}
+.week section{display:flex;align-items:center;gap:19px;flex:1;justify-content:center;border-right:2px solid #abb2a2;font-size:{{t.event*1.17}}px;white-space:nowrap}
+.week section:last-child{border:none}
+.week small{display:block;font-size:27px;margin-bottom:4px}
+.week section:first-child small{color:#ab4923}
+.week svg *{stroke:#163f3e}.week svg circle{fill:#f9bc43}.week svg path[fill=white]{fill:#c3d6d4}
+.columns{position:absolute;top:calc(var(--art) + 313px);left:72px;right:72px;bottom:calc(var(--bottom) + 27px);display:grid;grid-template-columns:{{ '1.3fr 1fr' if adaptive and n>4 else ('.84fr 1.16fr' if adaptive and n<2 else '1fr 1fr') }} 1.04fr .9fr;gap:53px}
+.columns section{overflow:hidden}
+.columns h2{margin-bottom:31px}
+article{display:flex;align-items:baseline;gap:17px;overflow-wrap:anywhere}
+article+article{margin-top:clamp(12px,{{42-(load-3)*15 if adaptive else 42}}px,42px)}
+article span,.story{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+article b{flex:0 0 154px}
+.am article{font-size:{{t.event*1.17}}px}
+.am article b{font-size:{{t.time*1.1}}px}
+.story{font-size:{{t.event*1.08}}px;line-height:1.21;overflow-wrap:anywhere}
+.story+.story{margin-top:23px}
+.story b{font-size:{{t.time*1.07}}px;margin-right:15px}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.month div{height:65px;position:relative;text-align:center;border-radius:10px;font:{{t.calendar_weight}} {{t.cell*1.5}}px/60px "{{t.calendar}}";background:#e5decd;color:#25443f}
+.month .occupied{background:#bed1c4}
+.month .busy{background:#81aca1;color:#092c26}
+.month .weekend{background:#e3b575;color:#392a15}
+.month .late:after{content:"";position:absolute;inset:auto 9px 5px;height:7px;border-radius:5px;background:#343569}
+.month .overlap:before{content:"";position:absolute;top:0;right:0;border:10px solid transparent;border-top-color:#9c321e;border-right-color:#9c321e}
+.month .today{outline:4px solid #153c39;outline-offset:-3px}
+.shop{position:absolute;bottom:0;min-height:189px;left:72px;right:72px;border-top:3px solid #57746a;display:flex;align-items:baseline;gap:74px;padding:42px 285px 42px 0}
+.shop h2{flex:none;font-size:{{t.section*1.2}}px}
+.items{flex:1;font-size:{{t.shopping*1.2}}px;overflow-wrap:anywhere}
+.items span{display:inline-block;max-width:100%;vertical-align:top;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.items span+span:before{content:"/";color:#aa512b;margin:0 24px}
+footer{position:absolute;bottom:68px;right:72px;font-size:{{t.details}}px}
+.pm .hero{left:0;top:0;width:{{width}}px;height:1224px;object-position:85% center}
+.pm .week{top:auto;bottom:34px;border-bottom:none;height:147px}
+.pm header{font-size:34px;display:flex;justify-content:space-between;align-items:center}
+.pm header span{letter-spacing:0;font-size:25px}
+.side{position:absolute;right:76px;top:69px;left:{{width+77}}px;bottom:280px}
+.side h1{overflow:hidden;font-size:{{t.headline*1.05}}px;margin:68px 0 34px}
+.side article{font-size:{{t.event*1.41}}px;gap:28px}
+.side article b{font-size:{{t.time*1.35}}px;flex-basis:190px}
+.side h2{font-size:{{t.section*1.25}}px;border-top:3px solid #57746a;padding-top:38px;margin:51px 0 33px}
+.side i{color:#aa4923;font-size:{{t.section*1.2}}px;font-style:italic;display:block;margin:60px 0 9px}
+.side .month{position:absolute;bottom:0;width:100%}
+.side .month div{height:71px;line-height:66px}
+.compact h1,.compact h2,.compact i{margin:19px 0 12px;font-size:58px}
+.compact h2{padding-top:16px}
+.compact article,.compact .milestone{font-size:39px}
+.compact article+article{margin-top:10px}
+.am .compact article{font-size:36px}.am .compact article+article{margin-top:10px}
+.compact article b{font-size:30px}
+.compact article span{-webkit-line-clamp:1}
+.more{margin-top:9px;color:#aa4923;font-size:29px}
+{% if hourly_graph %}
+.outlook{position:absolute}
+.am .hero{height:calc(var(--art) - 232px)}
+.am .outlook{width:1460px;right:72px;top:calc(var(--art) - 176px);height:260px}
+.pm .hero{height:924px}
+.pm .outlook{left:0;top:924px;width:{{width}}px;height:300px}
+{% endif %}
+</style>
+<body class="{{'am' if am else 'pm'}}">
+{% macro temp(v) %}{{v|round|int if v is number else '—'}}°{% endmacro %}
+{% macro month() %}
+{% if calendar_ready and calendar_days|length==28 %}
+<div class="month">{% for day in calendar_days %}<div class="{{day.activity}} {{'today' if day.today else ''}}">{{day.number}}</div>{% endfor %}</div>
+{% else %}<div class="month-off">Calendar unavailable</div>{% endif %}
+{% endmacro %}
+{% macro list_events(items,kind) %}
+<div class="events {{kind}}">
+{% for row in items %}
+<article><b>{{row.date.strftime('%a %-d') if kind=='future' else row.time}}</b><span>{% if kind=='future' and not row.all_day %}{{row.time}} · {% endif %}{{row.title}}</span></article>
+{% else %}<article>{{('No events today' if kind=='today' else 'No events tomorrow') if calendar_ready and not calendar_errors else 'Calendar unavailable'}}</article>{% endfor %}
+</div>
+{% endmacro %}
+<img class="hero" src="{{vintage_hero}}" alt="{{active_theme_name}}">
+{% if hourly_graph %}{% include "hourly_graph.html" %}{% endif %}
+<div class="week">{% for day in e.week %}
+<section>{% if day.condition in ['Cloudy','Fog','Foggy','Overcast'] %}
+<svg width="85" height="85" viewBox="0 0 100 100"><path d="M22 70a16 16 0 0 1 0-32A25 25 0 0 1 70 36a17 17 0 1 1 7 34Z" fill="#c3d5d5" stroke-width="4"/>{% if day.condition in ['Fog','Foggy'] %}<path d="M15 80H82M28 90H70" stroke-width="4"/>{% endif %}</svg>
+{% else %}{{icon(day.icon,85)}}{% endif %}
+<div><small>{{day.day}}{% if day.rain is number and day.rain>0 %} · {{day.rain|round|int}}%{% endif %}</small>{{temp(day.high)}} / {{temp(day.low)}}</div></section>
+{% endfor %}</div>
+{% if am %}
+<div class="mast"><header>{{e.date.strftime('%B %-d  /  %Y')}}</header><h1>{{weekday}}</h1><span>{{weather.condition or 'Forecast'}} &nbsp; · &nbsp; H {{temp(weather.high)}} / L {{temp(weather.low)}}</span></div>
+<div class="columns">
+<section><h2>The Day Ahead</h2>{{list_events(e.remaining,'today')}}</section>
+<section><h2>On the Horizon</h2>{{list_events(e.horizon[:4],'future')}}</section>
+<section><h2>Morning Briefing</h2><div class="stories">{% for item in news %}<div class="story"><b>{{item.region}}</b>{{item.title}}</div>{% else %}No headlines available{% endfor %}</div></section>
+<section><h2>Four Weeks</h2>{{month()}}</section>
+</div>
+<div class="shop"><h2>Shopping</h2><div class="items">{% for item in e.groceries %}<span>{{item}}</span>{% else %}No items to buy{% endfor %}</div></div>
+<footer>Generated {{updated}}</footer>
+{% else %}
+<div class="side"><header>{{weekday}} &nbsp; / &nbsp; {{e.date.strftime('%B %-d')}}<span>Generated {{updated}}</span></header>
+<div class="schedule">
+<h1>{{'This evening.' if e.remaining and not e.remaining[0].all_day and e.remaining[0].start_dt.hour>=17 else 'The rest of today.'}}</h1>
+{{list_events(e.remaining,'today')}}
+<h2>Tomorrow</h2>{{list_events(e.tomorrow or ([e.first] if e.first else []),'tomorrow')}}
+{% if e.later %}<div class="milestone"><i>{{e.later[0]}}</i>{{e.later[1]}}</div>{% endif %}
+</div>{{month()}}</div>
+{% endif %}
+<script>
+document.fonts.ready.then(()=>{
+ const $=s=>document.querySelector(s)
+ const bottom=node=>node.getBoundingClientRect().bottom
+ function shrink(node){
+   while(node.scrollWidth>node.clientWidth && parseFloat(getComputedStyle(node).fontSize)>27)
+     node.style.fontSize=(parseFloat(getComputedStyle(node).fontSize)-2)+'px'
+ }
+ function trim(box){
+   const row=box.querySelector('article:last-of-type')
+   if(!row||box.querySelectorAll('article').length<2)return false
+   row.remove()
+   let note=box.querySelector('.more')
+   if(!note){note=document.createElement('div');note.className='more';box.append(note)}
+   box.dataset.hidden=Number(box.dataset.hidden||0)+1
+   note.textContent='+'+box.dataset.hidden+' more'
+   return true
+ }
+ if($('.shop')){
+   const items=$('.items'), all=[...items.children]
+   let kept=all.length
+   const note=document.createElement('span')
+   while(items.offsetHeight>220&&kept){
+     all[--kept].remove()
+     note.textContent='+'+(all.length-kept)+' more'
+     items.append(note)
+   }
+   const reserve=$('.shop').offsetHeight
+   document.body.style.setProperty('--bottom',reserve+'px')
+   const art=Math.min({{[height,505]|max if hourly_graph else height}},1440-reserve-313-27-400)
+   document.body.style.setProperty('--art',art+'px')
+   for(const el of document.querySelectorAll('.mast h1,.mast span,.columns h2'))shrink(el)
+   for(const box of document.querySelectorAll('.events')){
+     const limit=bottom($('.columns'))
+     if(box.classList.contains('future')){
+       while(bottom(box)>limit && box.childElementCount>1)box.lastElementChild.remove()
+       continue
+     }
+     if(bottom(box)>limit)box.classList.add('compact')
+     while(bottom(box)>limit && trim(box)){}
+   }
+   const stories=$('.stories')
+   for(const story of stories.children)story.style.webkitLineClamp=3
+   while(bottom(stories)>bottom($('.columns'))&&stories.childElementCount>1)stories.lastElementChild.remove()
+ }else{
+   const schedule=$('.schedule'), month=$('.month')
+   const limit=month?month.getBoundingClientRect().top-25:bottom($('.side'))-85
+   for(const el of document.querySelectorAll('.side h1,.side i'))shrink(el)
+   if(bottom(schedule)>limit)schedule.classList.add('compact')
+   if(bottom(schedule)>limit)$('.milestone')?.remove()
+   while(bottom(schedule)>limit){
+     const [a,b]=schedule.querySelectorAll('.events')
+     const first=a.offsetHeight>b.offsetHeight?a:b
+     if(!trim(first)&&!trim(first===a?b:a))break
+   }
+ }
+ document.documentElement.dataset.layout='ready'
+})
+</script>

@@ -1,4 +1,4 @@
-from runtime import BASE, TZ
+from runtime import SITE
 import json
 
 from datetime import datetime, timedelta, time
@@ -6,6 +6,10 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from settings import load_settings
+
+from runtime import BASE
+CACHE = BASE / "data/private/calendar_cache.json"
+TZ = ZoneInfo(SITE["timezone"])
 
 
 CACHE = BASE / "data/private/calendar_cache.json"

@@ -1,0 +1,20 @@
+[Unit]
+Description=PaperHome Tizen app downloads (8088)
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/paperhome-tizen
+ExecStart=/usr/bin/python3 -u -m http.server 8088 --bind 0.0.0.0
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/paperhome/tizen.log
+StandardError=inherit
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=/opt/paperhome /etc/paperhome
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+.tides{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:31px;line-height:1.25;margin-top:28px}
+.tidetext{flex:1;min-width:0}
+.tidehead{display:flex;gap:16px;align-items:center;font-size:39px;font-weight:650}
+.tides .noaa{font-size:22px;letter-spacing:1px;margin-left:auto}
+.tides .turns{display:flex;justify-content:space-between;font-size:30px;margin:10px 0 8px}
+.tides b,.tides .check,.tides svg{color:#135970}
+.tides .check{font-size:25px;margin-top:4px}
+.tides .reserve{width:164px;height:164px;object-fit:contain;image-rendering:pixelated}
+.night .tides{border-top:2px solid #fffa;padding-top:20px}
+.night .tides b,.night .tides .check,.night .tides svg{color:#ffdb92}
+.suite .photo .tides{margin:0 0 20px;gap:15px;font-size:26px}
+.suite .tidehead{font-size:32px;gap:9px}
+.suite .tides .noaa{font-size:18px;letter-spacing:0}
+.suite .tides .turns{display:block;font-size:27px;line-height:1.42}
+.suite .tides .check{font-size:23px;line-height:1.25}.suite .tides .pool{font-size:25px}
+.suite .photo .tides .reserve{width:164px;height:164px;margin:0}
+.suite .photo.with-tides>img{height:210px}
+.suite .photo.with-tides>p{font-size:26px;-webkit-line-clamp:2}
+.suite .photo.with-tides>span{font-size:21px}
+
+.am:has(.tides) hr{margin:24px 0}
+.am:has(.tides) .week{margin-top:19px}
+.am:has(.tides) .art{margin:28px 0}
+.am:has(.tides) .purchases{min-height:2.5em}

@@ -1,0 +1,10 @@
+/var/log/paperhome/dashboard.log /var/log/paperhome/tizen.log /var/log/paperhome/tizen-diagnostics-*.log {
+    daily
+    maxsize 10M
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

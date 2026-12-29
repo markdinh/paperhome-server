@@ -1,7 +1,7 @@
 """Read-only resource snapshot for the authenticated System tab."""
-from runtime import BASE, TZ
-
+from runtime import SITE
 import os
+from pathlib import Path
 import shutil
 import subprocess
 from datetime import datetime
@@ -29,7 +29,7 @@ def resources(_=Depends(authenticate)):
         files=[BASE/f'output/display{i}.png' for i in nums]
         if all(f.exists() for f in files):
             stamp=min(f.stat().st_mtime for f in files)
-            renders[role]=datetime.fromtimestamp(stamp,TZ).strftime('%b %-d, %-I:%M %p')
+            renders[role]=datetime.fromtimestamp(stamp,ZoneInfo(SITE["timezone"])).strftime('%b %-d, %-I:%M %p')
         else:
             warnings.append(role+' images missing.')
         count=BASE/'output'/('.failures-'+role.lower())
@@ -45,17 +45,38 @@ def resources(_=Depends(authenticate)):
 
 
 @router.get('/monitor', include_in_schema=False)
-def display_monitor(_=Depends(authenticate)):
+def display_monitor(panel: int = 0, days: int = 7, _=Depends(authenticate)):
     from fastapi.responses import HTMLResponse
     from jinja2 import Environment, FileSystemLoader
+    from fastapi import HTTPException
+    from manual_refresh import DISPLAYS
     from display_monitor import snapshot
+
+    detail=bool(panel)
+    panel=panel or 1
+    if not 1 <= panel <= len(DISPLAYS):
+        raise HTTPException(404, "Unknown display")
+    ip = DISPLAYS[panel - 1]
+    from monitor_overview import summarize, overview
+    from server import layout_response
+    from settings import load_settings
+    days=14 if days==14 else 7
+    layouts=layout_response(load_settings())['panels']
+    reports=[snapshot(Path('/var/log/paperhome')/f'tizen-diagnostics-{addr}.log') for addr in DISPLAYS]
+    cards=[summarize(report,BASE,p,p['name'],days) for report,p in zip(reports,layouts)]
+    stats=overview(BASE,reports[0]['now'])
+    try:
+        system=resources(_)
+    except (OSError,subprocess.SubprocessError):
+        system=None
 
     env = Environment(loader=FileSystemLoader(BASE/'templates'), autoescape=True)
     try:
-        page = env.get_template('monitor.html').render(**snapshot())
+        page = env.get_template('monitor.html').render(
+            panel=panel, panels=DISPLAYS, ip=ip, detail=detail, cards=cards, days=days, stats=stats, system=system, **reports[panel-1])
     except OSError:
         page = 'Display logs unavailable. Please try again later.'
         return HTMLResponse(page, status_code=503, headers={'Cache-Control':'no-store'})
     return HTMLResponse(page, headers={'Cache-Control':'private, no-store',
         'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
-        'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"})
+        'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'"})

@@ -1,6 +1,5 @@
 """Issue a scoped, date-limited shopping link without exposing dashboard data."""
-from runtime import TZ
-
+from runtime import SITE
 import base64
 from datetime import datetime
 import hashlib
@@ -20,7 +19,7 @@ from fastapi.responses import JSONResponse
 from settings import authenticate, load_settings, router, save_settings, verify_csrf
 
 from runtime import SHOP_ACCESS as ACCESS
-ORIGINS = {'local':os.getenv('PAPERHOME_SHOP_LOCAL_URL',''), 'public':os.getenv('PAPERHOME_SHOP_PUBLIC_URL','')}
+ORIGINS = {'local': SITE['local_shop'], 'public': SITE['public_shop']}
 
 
 def publish(guest, *, rotate=False, enabled=None, origin=None, save_guest=False):
@@ -93,8 +92,8 @@ def display_list(today):
 def info(_=Depends(authenticate)):
     settings = load_settings()
     state = settings.get('guest_shop',{})
-    today = datetime.now(TZ).date().isoformat()
-    return JSONResponse(dict(enabled=state.get('enabled',False),origin=state.get('origin','local'),
+    today = datetime.now(ZoneInfo(SITE["timezone"])).date().isoformat()
+    return JSONResponse(dict(enabled=state.get('enabled',True),origin=state.get('origin','local'),
                              link=active_link(settings,today)),headers={'Cache-Control':'no-store'})
 
 

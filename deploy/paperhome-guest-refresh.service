@@ -1,0 +1,20 @@
+[Unit]
+Description=PaperHome guest display refresh queue
+After=paperhome-shop.service
+Wants=paperhome-shop.service
+
+[Service]
+User=paperhome
+Group=paperhome
+WorkingDirectory=/opt/paperhome/app
+ExecStart=/opt/paperhome/venv/bin/python -u guest_refresh.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+StandardOutput=append:/var/log/paperhome/dashboard.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

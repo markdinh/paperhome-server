@@ -1,4 +1,4 @@
-from runtime import BASE, TZ
+from runtime import SITE
 import json
 import httpx
 from datetime import datetime, timedelta
@@ -6,6 +6,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from settings import load_settings
 
+from runtime import BASE
+CACHE = BASE / "data/private/ha_cache.json"
+TZ = ZoneInfo(SITE["timezone"])
 
 CACHE = BASE / "data/private/ha_cache.json"
 def atomic_save(path, data):
@@ -37,13 +40,17 @@ def forecast_date(entry):
         entry["datetime"].replace("Z", "+00:00")
     ).astimezone(TZ).date()
 
-def sync():
+def sync(only=None):
     config = load_settings()
     now = datetime.now(TZ)
     today = now.date()
 
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    errors = {}
+    errors = dict(cache.get("errors", {})) if only else {}
+    if only == "weather":
+        errors.pop("weather", None)
+    if only == "shopping":
+        errors = {k:v for k,v in errors.items() if not k.startswith("todo.")}
 
     if not config.get("ha_url") or not config.get("ha_token"):
         atomic_save(CACHE, {"errors": {}, "last_attempt": now.isoformat()})
@@ -80,14 +87,15 @@ def sync():
 
         entity = config.get("weather_entity")
 
-        if entity:
+        if entity and only != "shopping":
             try:
                 state = get_state(entity)
                 attrs = state["attributes"]
 
-                if state["state"] in ("unknown", "unavailable"):
-                    raise RuntimeError("Weather unavailable")
-
+                observation = state.get("state")
+                unknown = observation in (None, "unknown", "unavailable")
+                if unknown:
+                    print("Observation missing; requesting forecast independently.")
                 unit = attrs.get("temperature_unit", "°F")
 
                 def temp(value):
@@ -108,17 +116,24 @@ def sync():
                     ("twice_daily", 4),
                     ("hourly", 2)
                 ]:
-                    if not features & flag:
+                    if not features & flag and not (unknown and not features and flag in (4,2)):
                         continue
                     try:
                         periods = service(
                             "weather", "get_forecasts",
                             entity, type=kind
                         )["forecast"]
-                        if periods:
+                        # Reject stale or unusable responses before trying the next feed.
+                        periods = [x for x in (periods or []) if isinstance(x, dict) and x.get("datetime")]
+                        if any(forecast_date(x) == today + timedelta(days=1)
+                               and isinstance(x.get("temperature"), (int,float)) for x in periods):
                             forecast_type = kind
                             break
-                    except (httpx.HTTPError, KeyError):
+                        periods = []
+                        print("Forecast", kind, "missing tomorrow")
+                    except (httpx.HTTPError, KeyError, TypeError, ValueError, AttributeError) as exc:
+                        periods = []
+                        print("Forecast",kind,type(exc).__name__,getattr(getattr(exc,"response",None),"status_code",""))
                         continue
 
                 if not periods:
@@ -213,10 +228,11 @@ def sync():
                         "rain": day.get("rain")
                     })
 
+                condition = (current.get("condition") or "unknown") if unknown else observation
                 cache["weather"] = {
                     "temperature": temp(attrs.get("temperature")),
-                    "condition": weather_label(state["state"]),
-                    "icon": weather_icon(state["state"]),
+                    "condition": weather_label(condition),
+                    "icon": weather_icon(condition),
                     "high": temp(current.get("high")),
                     "low": temp(current.get("low")),
                     "humidity": attrs.get("humidity"),
@@ -228,6 +244,10 @@ def sync():
                 }
 
                 cache["weather_updated"] = now.isoformat()
+                attribution = str(attrs.get("attribution",""))
+                if "National Weather Service" in attribution or "NWS" in attribution:
+                    from hourly_outlook import collect
+                    collect(cache,now,client,url,entity,attrs,periods if forecast_type=="hourly" else None)
 
                 print(
                     "Weather synced:",
@@ -239,13 +259,24 @@ def sync():
 
             except Exception as exc:
                 errors["weather"] = type(exc).__name__
-                print("Weather sync failed; retaining cache.")
+                print("Weather sync failed; retaining cache.", type(exc).__name__)
+                weather = cache.get("weather", {})
+                rows = weather.get("forecast", [])
+                if cache.get("weather_updated","")[:10] != today.isoformat():
+                    # Never present yesterday's high/low as today's. Keep original success time.
+                    match = next((r for r in rows if r.get("date")==today.isoformat()),None)
+                    if weather and weather.get("rolled_date") != today.isoformat():
+                        weather.update(high="—",low="—",condition="Unknown",icon="cloud",rain=None,
+                                       temperature="—",wind_speed=None,humidity=None,rolled_date=today.isoformat())
+                        if match:
+                            weather.update({k:match[k] for k in ("high","low","condition","icon","rain") if k in match})
+                        weather["forecast"] = [r for r in rows if r.get("date","")>today.isoformat()]
 
         # Preserve completed items and group by store.
         selected = config.get("grocery_entities", [])
         grocery_cache = cache.get("grocery_lists", {})
 
-        for entity in selected:
+        for entity in ([] if only=="weather" else selected):
             try:
                 state = get_state(entity)
                 name = state.get("attributes", {}).get(
@@ -290,6 +321,10 @@ def sync():
             for entry in cache["grocery_lists"].values()
         }
 
+    if only != "shopping":
+        cache["weather_attempt"] = now.isoformat()
+    if only != "weather":
+        cache["shopping_attempt"] = now.isoformat()
     cache["last_attempt"] = now.isoformat()
     cache["errors"] = errors
 

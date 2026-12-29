@@ -1,0 +1,17 @@
+{
+  "display": "",
+  "second_display": "",
+  "dashboard": "http://127.0.0.1:8080",
+  "network": "192.0.2.0/24",
+  "guest_network": "",
+  "coordinates": [
+    0,
+    0
+  ],
+  "owners": [
+    "Person A",
+    "Person B"
+  ],
+  "location": "Demo household",
+  "local_shop": ""
+}

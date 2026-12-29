@@ -4,6 +4,8 @@
 {% set lighthouse = (family if suite_mode else premium_family) == 'marine-layer' and active_scene in ['night','sunny','rainy','foggy'] %}
 <style>
 {% include 'display_style.css' %}
+{% if tides %}{% include 'coastal_tides.css' %}{% endif %}
+
 {% if suite_mode %}@font-face{font-family:Allura;src:url("{{script_font}}")}{% endif %}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 main{height:100vh;overflow:hidden;color:#102e38;font-size:{{t.shopping}}px;line-height:1.16}
@@ -39,7 +41,7 @@ article{font-size:{{t.event}}px;margin-bottom:18px;overflow-wrap:anywhere}
 .item{display:flex;gap:14px;overflow-wrap:anywhere}
 .item:before{content:"";flex:none;width:23px;height:23px;margin-top:6px;border:3px solid #224c50;border-radius:4px}
 .dot{display:inline-block;width:11px;height:11px;background:#162d32;border-radius:50%;margin-right:6px}
-.person-a{background:#2544a3}.person-b{background:#297128}
+.owner0{background:#2544a3}.owner1{background:#297128}
 .calendar{display:none}table{border-collapse:collapse;width:100%;table-layout:fixed}
 td,th{border:2px solid #80959199;vertical-align:top;padding:4px 8px}
 td{height:124px}td div{max-height:29px}td div:nth-of-type(3){font-size:20px!important}td div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:{{t.calendar_weight}} {{t.cell}}px/1.05 "{{t.calendar}}"!important}
@@ -102,19 +104,19 @@ footer div{color:white;text-shadow:0 1px 4px #09182d,0 0 7px #09182d!important}
 {% for person,phone in suite.hosts.items() %}<div class="host"><b>{{person}}</b>{{phone}}</div>{% endfor %}</section>
 <section class="places"><h2>Nearby dining</h2><aside><div>{% for row in dining %}<article>{{row[0]}}<span>{{row[2] or row[1]}}</span></article>{% endfor %}</div>{{code(dining_qr,'Dining guide')}}</aside></section>
 {{headlines('guest-news')}}
-<section class="photo"><h2>{{'Photo of the day' if photo else 'Along the coast'}}</h2>
-{% if photo %}<img src="{{photo.image}}"><p>{{photo.caption}}</p><span>{{photo.credit}} · Lightened</span>{% else %}<img src="{{art}}"><p>{{scene}}</p>{% endif %}</section>
+<section class="photo{{' with-tides' if tides else ''}}">{% if tides %}{% include 'coastal_tides.html' %}{% endif %}<h2>{{'Photo of the day' if photo else 'Along the coast'}}</h2>
+{% if photo %}<img{% if mode=='night' %} data-luminous{% endif %} src="{{photo.image}}"><p>{{photo.caption}}</p><span>{{photo.credit}} · Lightened</span>{% else %}<img src="{{art}}"><p>{{scene}}</p>{% endif %}</section>
 {% else %}
 <section class="calendar"><h2>{{month_label}}</h2><table><tr>{% for d in 'Sun Mon Tue Wed Thu Fri Sat'.split() %}<th>{{d}}</th>{% endfor %}</tr>
 {% for week in calendar_days|batch(7) %}<tr>{% for day in week %}<td class="{{'today' if day.today else ''}}"><b>{{day.month or ''}} {{day.number or ''}}</b>
-{% for e in day.events[:2] %}<div><i class="dot {{e.owner|lower|replace(" ", "-")}}"></i>{{e.title}}</div>{% endfor %}
+{% for e in day.events[:2] %}<div><i class="dot {{owner_class(e.owner)}}"></i>{{e.title}}</div>{% endfor %}
 {% set rest=day.hidden_count|default(0)+[day.events|length-2,0]|max %}{% if rest or day.recurring_count %}<div>{% if rest %}+{{rest}} {% endif %}{% if day.recurring_count %}↻{{day.recurring_count}}{% endif %}</div>{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></section>
-<section class="agenda"><h2>Coming Up</h2><div class="cols"><div>{% for e in upcoming_events[:12] %}<article><span><i class="dot {{e.owner|lower|replace(" ", "-")}}"></i>{{e.label}} · {{e.time}}</span>{{e.title}}</article>{% else %}{{'No events' if calendar_ready else 'Calendar data not yet available'}}{% endfor %}</div><div></div></div>
+<section class="agenda"><h2>Coming Up</h2><div class="cols"><div>{% for e in upcoming_events[:12] %}<article><span><i class="dot {{owner_class(e.owner)}}"></i>{{e.label}} · {{e.time}}</span>{{e.title}}</article>{% else %}{{'No events' if calendar_ready else 'Calendar data not yet available'}}{% endfor %}</div><div></div></div>
 <span id="more" data-count="{{agenda_hidden_count|default(0,true)+[upcoming_events|length-12,0]|max}}"></span>{% if calendar_errors %}<span>Some calendars could not sync.</span>{% endif %}</section>
 <section class="left"><div><h2>Shopping</h2><div class="items">{% for store,items in groceries.items() %}{% for item in items if not item.done %}<div class="item">{{item.name}}</div>{% endfor %}{% endfor %}</div><span id="extra" data-count="0"></span></div>
 {{headlines('home-news')}}</section>
 {% endif %}
-<footer><div>{{'Guest suite' if suite_mode else 'PaperHome · '~location}}</div><div>Updated {{updated}}</div></footer></main>
+<footer><div>{{suite_place if suite_mode else 'PaperHome · '~location}}</div><div>Updated {{updated}}</div></footer></main>
 <style>.home-news{position:static;min-width:0}.left>div{min-width:0}.home-news h2{margin-bottom:6px}.items,.items.many{display:flex;flex-flow:row wrap;align-content:flex-start;gap:0;min-height:2.32em}
 .item,.list .item{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .item div{display:inline}

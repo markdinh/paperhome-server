@@ -1,0 +1,67 @@
+{% macro metric(label,value) %}<div class="row"><span>{{label}}</span><b>{{value}}</b></div>{% endmacro %}
+{% macro unit(val,suffix) %}{{val|string ~ suffix if val is not none else '—'}}{% endmacro %}
+<div class="pair">
+{% for c in cards %}
+<section class="room">
+<div class="line"><small>{{c.layout}}</small><span class="badge {{'caution' if c.health!='Healthy'}}">{{c.health}}</span></div>
+<h2><a href="?panel={{loop.index}}&days={{days}}#panel">{{c.name}} ›</a></h2>
+<div class="line"><strong>{{c.battery.pct|string ~ '%' if c.battery else '—'}}</strong>
+<small>{{c.battery.source if c.battery else 'No reading'}}<br>{{stamp(c.battery.at) if c.battery else ''}}</small></div>
+{% if c.issues %}<p class="note">{{c.issues|join(' · ')}}</p>{% endif %}
+{{metric("Last update",stamp(c.last.paint) if c.last else "Unconfirmed")}}
+{{metric("Next reported wake", stamp(c.plan[0]) if c.plan else '—')}}
+{{metric("Daily drain · 7 days", unit(c.rate,' pts'))}}
+{{metric("Estimate to 20%", (c.days|string ~ ' days · ' ~ c.eta.strftime('%b %-d')) if c.eta else 'Learning')}}
+<small>{{c.latest.version if c.latest else 'No reports'}} · Display {{loop.index}}</small>
+</section>
+{% endfor %}
+</div>
+<section class="comparison">
+<div class="line"><h2>Battery history</h2><a href="?panel={{panel}}&days={{21-days}}">{{days}} days ⇄</a></div>
+{% for c in cards %}<span class="legend" style="color:{{'#116d65' if loop.first else '#a35b15'}}">● {{c.name}}</span>{% endfor %}
+<svg viewBox="0 0 320 130" role="img" aria-label="Battery percentage over the past {{days}} days">
+{% for n in [0,25,50,75,100] %}<path d="M10 {{110-n}}H310" stroke="#dee7e2" stroke-width=".6"/>{% endfor %}
+<path d="M10 90H310" stroke="#bb7257" stroke-dasharray="3 3" stroke-width=".6"/>
+{% for c in cards %}{% set color='#116d65' if loop.first else '#b76519' %}
+{% for line in c.graph[0] %}<polyline points="{{line}}" fill="none" stroke="{{color}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>{% endfor %}
+{% for x,y in c.graph[1] %}<circle cx="{{x}}" cy="{{y}}" r="2.1" fill="white" stroke="{{color}}"/>{% endfor %}
+{% endfor %}
+<g font-size="7" fill="#50665f"><text x="10" y="123">{{days}} days ago</text><text x="310" y="123" text-anchor="end">Today</text><text x="10" y="7">100%</text><text x="10" y="87">20%</text></g></svg>
+<small>Rings mark external power or an observed increase. Estimates need a day on battery and a drop of at least two points below the full-charge plateau.</small>
+</section>
+<details><summary>Refresh reliability · 7 days</summary>
+{% for c in cards %}<h3>{{c.name}}</h3>
+{{metric('Confirmed scheduled windows', (c.matched|string ~ ' of ' ~ c.due) if c.due else 'No targets due')}}
+{{metric('Confirmed app updates',c.updates)}}
+{{metric('Reported sessions',c.sessions)}}
+{{metric('Alarm / other or unknown',c.scheduled|string ~ ' / ' ~ (c.sessions-c.scheduled))}}
+{{metric('Confirmed cached fallback',c.cached if c.latest and c.latest.get('result') else '—')}}
+{{metric('Mean start to browser paint',unit(c.duration,' s'))}}
+{% if c.latest and c.latest.timing %}<h4>Latest session</h4>
+{% for key,label in [('initMs','Initialization'),('prepareMs','Preparation'),('downloadMs','Download'),('decodeMs','Read and decode'),('settleMs','Settling'),('awakeMs','Total before final log flush')] %}
+{{metric(label,unit(c.latest.timing.get(key),' ms'))}}{% endfor %}{% endif %}
+{% endfor %}<small>Only reported targets due at least 30 minutes ago count. Other wakes can include maintenance or manual starts. Paint is an app report, not a physical screen measurement.</small></details>
+<details><summary>Drift and charging · 7 days</summary>
+{% for c in cards %}<h3>{{c.name}}</h3>
+{{metric('Mean clock gain',unit(c.gain,' s/h'))}}{{metric('Mean absolute prediction error',unit(c.error,' s'))}}
+{{metric('Last clock correction',stamp(c.corrected))}}
+{% for at,label in c.charges if (now-at).days<7 %}{{metric(label,stamp(at))}}{% endfor %}
+{% endfor %}</details>
+<details><summary>Latest server images</summary>
+{% for c in cards if c.image %}<h3>{{c.name}}</h3><p>{{c.image.edition}} · {{stamp(c.image.stamp)}}<br>{{c.image.status}}</p>
+<a href="{{c.image.url}}"><img loading="lazy" alt="{{c.layout}}" style="width:100%;max-height:50vh;object-fit:contain" src="{{c.image.url}}"></a>{% endfor %}</details>
+<details><summary>Server health and rendering</summary>
+{% if system %}{{metric('Memory',system.ram)}}{{metric('Storage',system.disk)}}{{metric('CPU',system.cpu)}}
+{% for warning in system.warnings %}<p class="note">{{warning}}</p>{% endfor %}{% endif %}
+{{metric('Dashboard active since',stats.started or '—')}}
+{% for label,value in stats.sizes.items() %}{{metric(label,unit(value,' MiB'))}}{% endfor %}
+<h3>Last 7 days</h3>
+{{metric('Recorded batches',stats.batches)}}{{metric('Main / guest changes',stats.home|string ~ ' / ' ~ stats.guest)}}
+{{metric('Mean batch time',unit(stats.elapsed,' s'))}}
+{% for c in cards %}{{metric(c.name ~ ' downloads',c.downloads)}}{% endfor %}
+<small>Includes recorded render batches and successful panel downloads. Standalone guest jobs may be absent.</small></details>
+<details><summary>Data reliability · 7 days</summary>
+{% for label,total,ok,cached in stats.sources %}{{metric(label,(ok|string ~ '/' ~ total ~ ' fresh · ' ~ cached ~ ' cached') if total else 'Awaiting data')}}{% endfor %}
+<small>Observed attempts only. A cached result means a previous snapshot existed after an error.</small></details>
+<details><summary>Home Assistant notifications</summary>
+{% for at,key,active in stats.alerts %}{{metric(key ~ (' · sent' if active else ' · cleared'),stamp(at))}}{% else %}<p>No transitions recorded yet.</p>{% endfor %}</details>

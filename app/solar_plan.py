@@ -1,6 +1,5 @@
 """Local wall-clock schedules and the ten-minute artwork lead."""
-from runtime import TZ
-
+from runtime import BASE, SITE
 from datetime import datetime, date, time, timedelta
 from functools import lru_cache
 from zoneinfo import ZoneInfo
@@ -8,9 +7,8 @@ from astral import Observer
 from astral.sun import sunrise, sunset
 
 
-import os
-from runtime import BASE
-COAST=Observer(float(os.getenv("PAPERHOME_LATITUDE","0")),float(os.getenv("PAPERHOME_LONGITUDE","0")))
+TZ=ZoneInfo(SITE["timezone"])
+COAST=Observer(*SITE["coordinates"])
 DEFAULT=dict(mode='custom',times=['06:10','12:10','18:10'])
 LEAD=timedelta(minutes=10)
 DAY=timedelta(days=1)

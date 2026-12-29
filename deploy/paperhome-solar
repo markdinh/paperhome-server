@@ -1,0 +1,2 @@
+# The regular hourly timer remains independent. Only non-hour pre-renders run here.
+* * * * * paperhome cd /opt/paperhome/app && ../venv/bin/python solar_plan.py && /usr/bin/flock -w 120 ../data/private/sync.lock /usr/bin/timeout 420 /bin/sh -ec '../venv/bin/python ha_sync.py || echo "Using cached weather"; ../venv/bin/python calendar_sync.py || echo "Using cached calendar"; ../venv/bin/python render.py' 2>&1 | /usr/bin/logger -t paperhome-solar

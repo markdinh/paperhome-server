@@ -1,0 +1,1 @@
+3-58/5 * * * * paperhome cd /opt/paperhome/app && /usr/bin/flock -n ../data/private/sync.lock ../venv/bin/python reliability.py 2>&1 | /usr/bin/logger -t paperhome-reliability

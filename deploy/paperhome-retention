@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+"""Keep the ten newest complete version-transition backups. Ignore legacy snapshots."""
+from pathlib import Path
+import re
+import shutil
+
+
+def prune(root):
+    eligible=[p for p in root.iterdir() if re.fullmatch(r'v[0-9.]+-to-[0-9.]+\.[A-Za-z0-9]{8}',p.name)
+              and not p.is_symlink() and p.is_dir() and (p/'before.tar').is_file()
+              and (p/'before.tar').stat().st_size>0]
+    for path in sorted(eligible,key=lambda p:(p/'before.tar').stat().st_mtime,reverse=True)[10:]:
+        shutil.rmtree(path)
+
+
+if __name__=='__main__':
+    prune(Path('/opt/paperhome/backups'))

@@ -1,6 +1,5 @@
 """PaperHome theme selection and safe artwork import, no network calls."""
-from runtime import BASE, TZ
-
+from runtime import SITE
 import base64, hashlib, io, json, re, shutil, tempfile, zipfile
 from datetime import datetime, date, timedelta
 from pathlib import Path
@@ -8,7 +7,8 @@ from zoneinfo import ZoneInfo
 from PIL import Image
 from settings import load_settings
 
-ROOT = BASE/'themes'
+ROOT = Path(__file__).resolve().parents[1] / 'themes'
+TZ = ZoneInfo(SITE["timezone"])
 DEFAULT_ID = 'demo-coast'
 PALETTE = [(0,0,0),(255,255,255),(0,0,255),(0,128,0),(255,0,0),(255,255,0)]
 SCENES = ('sunny','foggy','rainy','night')
@@ -16,7 +16,7 @@ ACCENTS = {'green':'#008000','blue':'#0000ff','black':'#000000'}
 FONTS = {'serif':'Liberation Serif','sans':'Liberation Sans'}
 MAX_ZIP = 32*1024*1024
 DECORATIONS = ('market','birds','citrus','breakfast')
-DEFAULT = dict(theme_mode='rotate',fixed_theme=DEFAULT_ID,enabled_themes=[DEFAULT_ID],interval='weekly',order='shuffle',weekday=0,scene_mode='weather_time',fixed_scene='sunny',daylight_mode='automatic',night_start='18:00',night_end='06:00',artwork_prominence='balanced',adaptive_layout=True)
+DEFAULT = dict(evening_mode='gallery',theme_mode='rotate',fixed_theme=DEFAULT_ID,enabled_themes=[DEFAULT_ID],interval='weekly',order='shuffle',weekday=0,scene_mode='weather_time',fixed_scene='sunny',daylight_mode='automatic',night_start='18:00',night_end='06:00',artwork_prominence='balanced',adaptive_layout=True)
 
 def manifest(data):
     if not isinstance(data,dict): raise ValueError('Invalid theme manifest')
@@ -53,7 +53,7 @@ def prefs():
 def validate_preferences(body, themes):
     if not isinstance(body,dict): raise ValueError('Invalid preferences')
     p={**DEFAULT,**{k:v for k,v in body.items() if k in DEFAULT}}
-    for k, choices in {'theme_mode':('fixed','rotate'),'interval':('daily','weekly','monthly'),'order':('sequential','shuffle'),'scene_mode':('weather','weather_time','fixed','random'),'fixed_scene':SCENES,'daylight_mode':('automatic','manual'),'artwork_prominence':('minimal','balanced','prominent')}.items():
+    for k, choices in {'evening_mode':('gallery','editorial','photo'),'theme_mode':('fixed','rotate'),'interval':('daily','weekly','monthly'),'order':('sequential','shuffle'),'scene_mode':('weather','weather_time','fixed','random'),'fixed_scene':SCENES,'daylight_mode':('automatic','manual'),'artwork_prominence':('minimal','balanced','prominent')}.items():
         if p[k] not in choices: raise ValueError('Invalid '+k)
     if type(p['weekday']) is not int or not 0<=p['weekday']<=6: raise ValueError('Invalid week start')
     for k in ('night_start','night_end'):

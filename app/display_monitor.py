@@ -1,6 +1,6 @@
 """Read-only view of locally recorded Tizen telemetry, in local time."""
-from runtime import TZ
-
+from runtime import BASE, TZ
+from runtime import DIAGNOSTIC_LOG as LOG
 from collections import deque
 from datetime import datetime, timedelta
 import gzip
@@ -10,12 +10,11 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
-from runtime import DIAGNOSTIC_LOG as LOG
 LINE = re.compile(r"^(\S+Z) (v[\d.]+) (.+)$")
 POWER = {"NO_CHARGER":"On battery", "AC_CHARGER":"AC connected",
          "USB_CHARGER":"USB connected", "WIRELESS_CHARGER":"Wireless power"}
 # Keep diagnostic details narrow. Never return app controls, request URLs or payloads.
-SAFE = ("APPLICATION START", "BATTERY CHECK ", "UPDATE CYCLE START", "REFRESH PATH ",
+SAFE = ("CYCLE OUTCOME ", "CACHE PAINT", "Cached dashboard restored", "SLEEP FALLBACK", "EXPLICIT SLEEP ERROR", "APPLICATION START", "BATTERY CHECK ", "UPDATE CYCLE START", "REFRESH PATH ",
         "Dashboard updated successfully", "Dashboard server unreachable", "DASHBOARD PAINT",
         "EXPLICIT SLEEP REQUEST", "CLOCK WRITE ", "DRIFT ", "CYCLE {", "DISPLAY layout=",
         "Verified future wake pairs:", "NEXT UPDATE:", "CLOCK POLICY", "WARNING: Image cache failed",
@@ -69,7 +68,7 @@ def offset(ms):
     return duration + (" fast" if ms>0 else " slow" if ms<0 else "")
 
 
-def snapshot(path=LOG, now=None):
+def snapshot(path=LOG, now=None, grace=10):
     now = now or datetime.now(TZ)
     since = (now-timedelta(days=13)).replace(hour=0,minute=0,second=0,microsecond=0)
     samples, cycles, events = [], [], deque(maxlen=80)
@@ -100,7 +99,19 @@ def snapshot(path=LOG, now=None):
             msg=f"Battery {pct}% · {source}"
         elif msg.startswith("UPDATE CYCLE START"):
             current["began"]=True
+        elif msg.startswith("CYCLE OUTCOME "):
+            current["result"]=obj.get("result")
+            current["image"]=obj.get("image")
+            current["timing"]={k:obj[k] for k in ("initMs","prepareMs","downloadMs","decodeMs","settleMs","awakeMs") if number(obj.get(k))}
+        elif msg.startswith("CACHE PAINT"):
+            current["cached"]=True
+        elif msg.startswith(("EXPLICIT SLEEP ERROR","SLEEP FALLBACK")):
+            current["fallback"]=True
         elif msg.startswith("DRIFT "):
+            if number(obj.get("errorMs")):
+                current["prediction_error"]=abs(obj["errorMs"])/1000
+            if obj.get("learned") and number(obj.get("gainMs")) and number(obj.get("elapsedSeconds")) and obj["elapsedSeconds"]>0:
+                current["gain"]=obj["gainMs"]*3.6/obj["elapsedSeconds"]
             current["drift"]=offset(obj.get("offsetMs"))
             if number(obj.get("offsetMs")):
                 current["seconds"]=obj["offsetMs"]/1000
@@ -127,13 +138,14 @@ def snapshot(path=LOG, now=None):
             targets=obj.get("next")
             if isinstance(targets,list) and all(number(t) and 0<t<10**13 for t in targets):
                 plan=sorted(set(datetime.fromtimestamp(t/1000,TZ) for t in targets))
+                current["targets"]=plan
                 planned_at=at
                 verified=str(len(plan))==current.get("verified")
         events.append((at,msg[:450]))
     painted=[c for c in cycles if c["success"] and c["paint"]]
     last=painted[-1] if painted else None
     latest=cycles[-1] if cycles else None
-    overdue=bool(plan and plan[0]<now-timedelta(minutes=10) and
+    overdue=bool(plan and plan[0]<now-timedelta(minutes=grace) and
                  (not last or last["paint"]<plan[0]-timedelta(minutes=3)))
     history=[]
     for i in range(14):
@@ -170,8 +182,11 @@ def snapshot(path=LOG, now=None):
     for c in drift:
         c["x"]=round(10+300*(c["start"]-since).total_seconds()/(now-since).total_seconds(),2)
         c["y"]=round(110-100*abs(c["seconds"])/scale,2)
-    return dict(drift=drift,scale=scale//60,now=now,since=since,last=last,latest=latest,history=history,
+    from efficiency import source_warnings
+    from reliability import freshness
+    return dict(cycles=cycles,freshness=freshness(BASE,now), source_warnings=source_warnings(BASE,now), drift=drift,scale=scale//60,now=now,since=since,last=last,latest=latest,history=history,
                 samples=samples,charges=charges[::-1],rate=rate,baseline=baseline,
                 events=list(reversed(events)),cache_issue=cache_issue,overdue=overdue,
+                wake_deadline=plan[0]+timedelta(minutes=grace) if plan else None,
                 plan=[t for t in plan if t>now],planned_at=planned_at,
                 verified=verified,last_write=last_write)

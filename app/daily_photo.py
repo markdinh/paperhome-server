@@ -167,3 +167,5 @@ if __name__ == "__main__":
     if not os.getenv("PAPERHOME_WIKIMEDIA_USER_AGENT"):
         raise SystemExit("Configure PAPERHOME_WIKIMEDIA_USER_AGENT with your contact before fetching photos.")
     refresh(datetime.now(TZ).date())
+    from evening_pair import prepare
+    prepare(datetime.now(TZ).date())
