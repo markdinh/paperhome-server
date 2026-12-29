@@ -33,6 +33,12 @@ class ShoppingTests(unittest.IsolatedAsyncioTestCase):
     def publish(self):
         list_app.ACCESS.write_text(json.dumps(self.config))
 
+    async def test_dining_page_uses_configured_place(self):
+        with patch.dict(list_app.PUBLIC, place="Test Cove"):
+            page = (await self.client.get('/dining')).text
+        self.assertIn('<small>Test Cove</small>', page)
+        self.assertNotIn('__PUBLIC_PLACE__', page)
+
     async def test_checked_lifecycle(self):
         c=self.client
         key=(await c.post('/api/items',json={'name':'Bread'})).json()[0]['id']
