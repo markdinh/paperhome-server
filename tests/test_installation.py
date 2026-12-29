@@ -10,7 +10,8 @@ from shopping import list_app
 
 class InstallationTests(unittest.TestCase):
     def test_shop_config_is_public_only(self):
-        self.assertEqual(set(list_app.PUBLIC), {"timezone", "place", "public_shop"})
+        self.assertLessEqual({"timezone", "place", "public_shop"}, set(list_app.PUBLIC))
+        self.assertLessEqual(set(list_app.PUBLIC), {"timezone", "place", "public_shop", "shop_access", "shop_db"})
         self.assertEqual(ORIGINS["public"], list_app.PUBLIC["public_shop"])
         self.assertEqual(SITE["timezone"], list_app.PUBLIC["timezone"])
 
@@ -27,8 +28,33 @@ class InstallationTests(unittest.TestCase):
     def test_examples(self):
         example = json.loads((ROOT / "examples/installation.example.json").read_text())
         public = json.loads((ROOT / "shopping/public.example.json").read_text())
-        self.assertEqual(set(public), set(list_app.PUBLIC))
+        self.assertLessEqual(set(public), set(list_app.PUBLIC))
         self.assertLessEqual(set(example) | set(public), set(SITE))
+
+
+class ConfigPathTests(unittest.TestCase):
+    """Production paths come from the environment, then the installation file."""
+
+    def test_precedence(self):
+        import os
+        from pathlib import Path
+        import runtime
+        default = Path("/demo/default")
+        with patch.dict(os.environ, {}, clear=False), patch.dict(SITE, {}, clear=False):
+            os.environ.pop("SHOP_DB", None)
+            SITE.pop("shop_db", None)
+            self.assertEqual(runtime._path("SHOP_DB", "shop_db", default), default)
+            SITE["shop_db"] = "/from/file.db"
+            self.assertEqual(runtime._path("SHOP_DB", "shop_db", default), Path("/from/file.db"))
+            os.environ["SHOP_DB"] = "/from/env.db"
+            self.assertEqual(runtime._path("SHOP_DB", "shop_db", default), Path("/from/env.db"))
+
+    def test_demo_defaults_stay_private(self):
+        import runtime
+        for path in (runtime.PASSWORD, runtime.SHOP_ACCESS, runtime.SHOP_DB):
+            self.assertTrue(str(path).startswith(str(runtime.PRIVATE)), path)
+        self.assertEqual(list_app.DB, runtime.SHOP_DB)
+        self.assertEqual(list_app.ACCESS, runtime.SHOP_ACCESS)
 
 
 class HouseholdHookTests(unittest.TestCase):
@@ -52,3 +78,9 @@ class HouseholdHookTests(unittest.TestCase):
             html = settings.settings_page().body.decode()
         self.assertIn("<option>Local news</option>", html)
         self.assertNotIn("__LOCAL_FEED_OPTIONS__", html)
+
+
+class DefaultThemeTests(unittest.TestCase):
+    def test_demo_default_theme(self):
+        import theme_manager
+        self.assertEqual(theme_manager.DEFAULT_ID, SITE.get("default_theme") or "demo-coast")

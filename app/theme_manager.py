@@ -9,7 +9,7 @@ from settings import load_settings
 
 ROOT = Path(__file__).resolve().parents[1] / 'themes'
 TZ = ZoneInfo(SITE["timezone"])
-DEFAULT_ID = 'demo-coast'
+DEFAULT_ID = SITE.get('default_theme') or 'demo-coast'
 PALETTE = [(0,0,0),(255,255,255),(0,0,255),(0,128,0),(255,0,0),(255,255,0)]
 SCENES = ('sunny','foggy','rainy','night')
 ACCENTS = {'green':'#008000','blue':'#0000ff','black':'#000000'}

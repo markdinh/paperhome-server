@@ -48,6 +48,9 @@ Site settings are read from, highest priority first: `PAPERHOME_*` environment v
 | `local_feeds`, `local_region_label`, `guest_defaults` | Optional local news feeds (`{"Label": "https://..."}`), their headline label, and defaults for unsaved guest settings. |
 | `scene_aliases` | Optional mapping of guest scene names saved by older versions to current names. |
 | `tides` | Optional NOAA tide panel: `{"station": "...", "title": "...", "name": "...", "area": "...", "link": "https://..."}`. Omitted when absent. |
+| `admin_password_file`, `shop_access`, `shop_db` | Optional paths to the settings password, the guest shop access file and the shop database. Defaults live under `data/private/`; the env vars `PAPERHOME_ADMIN_PASSWORD_FILE`, `SHOP_ACCESS` and `SHOP_DB` win when set. The shop service reads `shop_access` and `shop_db` from its own `public.local.json`. |
+| `wikimedia_user_agent` | Contact User-Agent for the daily photo fetch (or env `PAPERHOME_WIKIMEDIA_USER_AGENT`); the fetch refuses to run without one. |
+| `default_theme` | Theme used when no saved theme preference applies. Defaults to `demo-coast`. |
 
 Optional files in `data/private/`: `favorites.json` (edited in Settings), `dining-extra.json` (extra static dining rows) and `dining_source.py` (a module with `nearby()` returning extra rows, run at most daily). Only install code you trust there.
 
@@ -75,7 +78,7 @@ The original full artwork packs and font binaries were not in the review archive
 
 **Guest mode:** Demo access uses placeholder Wi-Fi and no guest names. If adding real guest contact or Wi-Fi information, store `suite.json` and `suite.png` only in `data/private`. Guest output may contain these details. Guest news is disabled by default. A local RSS URL may be set via the environment and then enabled in Settings. Dining is a curated local list; no built-in regional scraping or personal URLs remain.
 
-**Optional guest shopping:** The existing stay-scoped API is preserved in `shopping/list_app.py`. Use a separately restricted service account and separate directory/database permissions before deploying; the dashboard settings/database must be inaccessible to the shopping service. Set `SHOP_ACCESS`, `SHOP_DB`, `PAPERHOME_SHOP_LOCAL_URL` and (if appropriate) the public HTTPS URL and cookie host. The preview defaults to local-only isolated storage; the original production service accounts, reverse proxy and deploy units are not included. Do not expose this optional feature publicly without a separate deployment/security review.
+**Optional guest shopping:** The existing stay-scoped API is preserved in `shopping/list_app.py`. Use a separately restricted service account and separate directory/database permissions before deploying; the dashboard settings/database must be inaccessible to the shopping service. Set `shop_access`/`shop_db` (or env `SHOP_ACCESS`, `SHOP_DB`), `PAPERHOME_SHOP_LOCAL_URL` and (if appropriate) the public HTTPS URL and cookie host. The preview defaults to local-only isolated storage; the original production service accounts, reverse proxy and deploy units are not included. Do not expose this optional feature publicly without a separate deployment/security review.
 
 **Optional daily photo:** Only run `python app/daily_photo.py` if you configure an appropriate Wikimedia API User-Agent with contact information. Preserve the attribution/license and modified-image notice; no downloaded photos are bundled.
 

@@ -82,9 +82,15 @@ _validate(SITE)
 TZ_NAME = SITE["timezone"]
 TZ = ZoneInfo(TZ_NAME)
 CHROMIUM = os.getenv("PAPERHOME_CHROMIUM", "/usr/bin/chromium")
-PASSWORD = Path(os.getenv("PAPERHOME_ADMIN_PASSWORD_FILE", str(PRIVATE / "admin-password")))
-SHOP_ACCESS = Path(os.getenv("SHOP_ACCESS", str(PRIVATE / "shop-access/current.json")))
-SHOP_DB = Path(os.getenv("SHOP_DB", str(PRIVATE / "shop/list.db")))
+def _path(env: str, key: str, default: Path) -> Path:
+    """Environment first, then the installation file, then the demo default."""
+    return Path(os.getenv(env) or SITE.get(key) or default)
+
+
+PASSWORD = _path("PAPERHOME_ADMIN_PASSWORD_FILE", "admin_password_file", PRIVATE / "admin-password")
+SHOP_ACCESS = _path("SHOP_ACCESS", "shop_access", PRIVATE / "shop-access/current.json")
+SHOP_DB = _path("SHOP_DB", "shop_db", PRIVATE / "shop/list.db")
+WIKIMEDIA_USER_AGENT = os.getenv("PAPERHOME_WIKIMEDIA_USER_AGENT") or SITE.get("wikimedia_user_agent") or ""
 DIAGNOSTIC_LOG = Path(os.getenv("PAPERHOME_DIAGNOSTIC_LOG", str(PRIVATE / "tizen-diagnostics.log")))
 
 

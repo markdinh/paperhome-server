@@ -20,8 +20,9 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 config_path = ROOT / "public.local.json"
 PUBLIC = json.loads((config_path if config_path.exists() else ROOT / "public.example.json").read_text())
-ACCESS = Path(os.getenv("SHOP_ACCESS", str(ROOT.parent/"data/private/shop-access/current.json")))
-DB = Path(os.getenv("SHOP_DB", str(ROOT.parent/"data/private/shop/list.db")))
+# Environment first, then public.local.json, then the demo default.
+ACCESS = Path(os.getenv("SHOP_ACCESS") or PUBLIC.get("shop_access") or ROOT.parent/"data/private/shop-access/current.json")
+DB = Path(os.getenv("SHOP_DB") or PUBLIC.get("shop_db") or ROOT.parent/"data/private/shop/list.db")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 

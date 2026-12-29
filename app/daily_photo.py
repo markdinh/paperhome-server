@@ -1,5 +1,5 @@
 """Wikimedia Commons daily photo cache. Network work runs outside display renders."""
-from runtime import BASE, TZ
+from runtime import BASE, TZ, WIKIMEDIA_USER_AGENT
 
 import base64
 from datetime import datetime, timedelta
@@ -18,7 +18,7 @@ from PIL import Image, ImageOps
 
 CACHE = BASE/"data/private/commons-days"
 API = "https://commons.wikimedia.org/w/api.php"
-HEADERS = {"User-Agent": os.getenv("PAPERHOME_WIKIMEDIA_USER_AGENT", "PaperHome/2.4")}
+HEADERS = {"User-Agent": WIKIMEDIA_USER_AGENT or "PaperHome/2.5"}
 
 
 def plain(value):
@@ -164,8 +164,8 @@ def refresh(today, directory=CACHE):
 
 
 if __name__ == "__main__":
-    if not os.getenv("PAPERHOME_WIKIMEDIA_USER_AGENT"):
-        raise SystemExit("Configure PAPERHOME_WIKIMEDIA_USER_AGENT with your contact before fetching photos.")
+    if not WIKIMEDIA_USER_AGENT:
+        raise SystemExit("Configure wikimedia_user_agent (or PAPERHOME_WIKIMEDIA_USER_AGENT) with your contact before fetching photos.")
     refresh(datetime.now(TZ).date())
     from evening_pair import prepare
     prepare(datetime.now(TZ).date())
