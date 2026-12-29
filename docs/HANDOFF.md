@@ -35,6 +35,10 @@ Legend: **[verified]** checked in this repo · **[reported]** from the Codex ses
 4. **Full security and privacy audit:** settings auth, display image access, guest shopping access and expiry, Git history, packaged artifacts and artwork metadata.
 5. **Phase 4 rendering efficiency** (after cutover): log render duration, peak memory and trigger; show stale-data warnings; separate sync from rendering; drop hourly renders in favor of about 3 editions a day; reuse the noon render on the Samsung maintenance wake; render guest images only when needed; HA monitoring sensors.
 
+## Deferred
+
+- **Docker Compose deployment** (deferred by the maintainer, 2026-12-29). Start as an optional install path for other users; keep the production install unchanged until the Docker path has proven itself. Estimate: 1–2 days for the image, Compose file and docs, plus half a day to a day to move a production install with a pixel A/B check. Outline: `dashboard` (8080, Playwright base image), `tizen-host` (8088) and `shop` (8091) on slim Python images, a `scheduler` container for the sync, solar, photo, layout-review, reliability and retention jobs, and `guest-refresh`; shared volumes for private data, the shop database, logs (the diagnostics decoder reads the 8088 access log) and the render lock; secrets as mounted files. Risks: display access and guest-network checks rely on client IPs, which Docker Desktop rewrites (use host networking); running Docker inside an LXC needs nesting; a different base image can change fonts and renders; the Chromium image is about 1.5–2 GB and needs extra shared memory.
+
 ## Known issues
 
 - [reported] Intermittent weather sync failures (Dec 25–27). The cached fallback works, but staleness isn't prominent.
