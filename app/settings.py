@@ -137,7 +137,11 @@ async def test_ha(request: Request, _=Depends(authenticate)):
 
     url = str(body.get("ha_url", "")).strip().rstrip("/")
     token = str(body.get("ha_token", "")).strip()
-    token = token or config.get("ha_token", "")
+    if not token:
+        # Never send the saved token anywhere but the saved Home Assistant address.
+        if url != config.get("ha_url", "").strip().rstrip("/"):
+            raise HTTPException(400, "Enter the token again to use a different Home Assistant address")
+        token = config.get("ha_token", "")
 
     parsed = urlsplit(url)
 
