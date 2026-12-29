@@ -10,7 +10,7 @@ Legend: **[verified]** checked in this repo · **[reported]** from the Codex ses
 |---|---|
 | This checkout | Local branch `migration/unified-codebase`: handoff docs plus the 2.5.0 merge. Not pushed. [verified] |
 | Version in this branch | **2.5.0** [verified `VERSION`] |
-| Production | 2.5.0 from the *pre-migration* private files (site values hard-coded). Not yet running this code. [reported, files compared 2026-12-29] |
+| Production | **This branch's code** (commit `49c8efa`) since the 2026-12-29 00:45 cutover, with household settings in config files. A rollback snapshot is on the server; details in the private notes. [verified] |
 | Push | Disabled locally (`file:///dev/null`) [verified] |
 
 ## Done
@@ -25,11 +25,12 @@ Legend: **[verified]** checked in this repo · **[reported]** from the Codex ses
   - Results: 84 tests pass (1 skipped) in a clean demo, and the demo renders all four images. With household config, all four images are **pixel-identical** to the private 2.5.0 output from the same data.
 - **2026-12-29 cutover Phase 0 [verified]:** `admin_password_file`, `shop_access`, `shop_db`, `wikimedia_user_agent` and `default_theme` can now be set in `installation.local.json` (the shop reads `shop_access`/`shop_db` from its `public.local.json`); env vars still win. So the cutover needs no systemd or cron changes. 87 tests pass (1 skipped); the household render is still pixel-identical. A deploy bundle with a SHA-256 manifest was built in the private workspace from commit `eb7c781`. Nothing was changed on the server.
 - **2026-12-29 cutover Phase 1 [verified]:** staged on the production server next to the live app (live services and output untouched). With the production venv, 87 tests pass. Rendering the live code and this branch from the same data snapshot gave **pixel-identical** images on all four displays, after adding the optional `suite_place` setting (commit `49c8efa`) for a footer label the old template had hard-coded. A staging dashboard smoke test passed. Intended differences from the live app: `/docs` is off, and display images and diagnostics refuse non-display clients without an admin login.
+- **2026-12-29 cutover Phase 2 [verified]:** production switched to this code at 00:45 under the render lock, after a rollback snapshot. Services restarted cleanly. Health, settings auth, image access rules and the shop all checked out, and a full live render published all four images.
 
 ## Next steps
 
 1. **Maintainer review** of the local commits on this branch.
-2. **Production cutover** (needs explicit approval, see the private checklist): Phase 2 (Phase 1 staging is done): install the household config files and deploy the bundle (built from this branch) with a rollback snapshot, verify `/health`, settings, image delivery to both displays, both diagnostic paths and a full render.
+2. **Cutover Phase 3 verification**: hourly sync, display fetches at the next wakes, daily photo, settings login in a browser, guest shop link. Formerly: install the household config files and deploy the bundle (built from this branch) with a rollback snapshot, verify `/health`, settings, image delivery to both displays, both diagnostic paths and a full render.
 3. **Publish** (push, README and repo description, release notes). Maintainer approval only.
 4. **Full security and privacy audit:** settings auth, display image access, guest shopping access and expiry, Git history, packaged artifacts and artwork metadata.
 5. **Phase 4 rendering efficiency** (after cutover): log render duration, peak memory and trigger; show stale-data warnings; separate sync from rendering; drop hourly renders in favor of about 3 editions a day; reuse the noon render on the Samsung maintenance wake; render guest images only when needed; HA monitoring sensors.
