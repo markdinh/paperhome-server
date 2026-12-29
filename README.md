@@ -51,6 +51,7 @@ Site settings are read from, highest priority first: `PAPERHOME_*` environment v
 | `admin_password_file`, `shop_access`, `shop_db` | Optional paths to the settings password, the guest shop access file and the shop database. Defaults live under `data/private/`; the env vars `PAPERHOME_ADMIN_PASSWORD_FILE`, `SHOP_ACCESS` and `SHOP_DB` win when set. The shop service reads `shop_access` and `shop_db` from its own `public.local.json`. |
 | `wikimedia_user_agent` | Contact User-Agent for the daily photo fetch (or env `PAPERHOME_WIKIMEDIA_USER_AGENT`); the fetch refuses to run without one. |
 | `default_theme` | Theme used when no saved theme preference applies. Defaults to `demo-coast`. |
+| `suite_place` | Footer label on the guest suite screens. Defaults to `location`. |
 
 Optional files in `data/private/`: `favorites.json` (edited in Settings), `dining-extra.json` (extra static dining rows) and `dining_source.py` (a module with `nearby()` returning extra rows, run at most daily). Only install code you trust there.
 

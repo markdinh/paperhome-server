@@ -167,7 +167,7 @@ def guest_context(env, data, now):
     if portrait["mode"] == "night":
         from editorial import evening_photo
         portrait["picture"] = evening_photo(now.date(), paired=True)
-    result = dict(**portrait, **extras,short_date=now.strftime("%a, %b %-d").replace("Tue,", "Tues,"),name=name, suite_place=SITE["location"], scene=SITE["location"] if home else cfg["scene"],
+    result = dict(**portrait, **extras,short_date=now.strftime("%a, %b %-d").replace("Tue,", "Tues,"),name=name, suite_place=SITE.get("suite_place") or SITE["location"], scene=SITE["location"] if home else cfg["scene"],
                 art=data["vintage_hero"] if home else coast(env, cfg["scene"]),
                 family=family, active_scene=data.get("active_scene"), typeface=data["typeface"],
                 accent=data["theme_accent"] if home else "#9d402a",

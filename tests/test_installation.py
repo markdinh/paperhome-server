@@ -84,3 +84,11 @@ class DefaultThemeTests(unittest.TestCase):
     def test_demo_default_theme(self):
         import theme_manager
         self.assertEqual(theme_manager.DEFAULT_ID, SITE.get("default_theme") or "demo-coast")
+
+
+class SuitePlaceTests(unittest.TestCase):
+    def test_suite_place_falls_back_to_location(self):
+        import guest
+        source = (ROOT / "app/guest.py").read_text()
+        self.assertIn('suite_place=SITE.get("suite_place") or SITE["location"]', source)
+        self.assertTrue(hasattr(guest, "SITE"))
