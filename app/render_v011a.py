@@ -40,6 +40,9 @@ if live_cache.exists():
     )
     data["sync_errors"] = cached.get("errors", {})
 
+from weather_freshness import stale_label
+data["weather_stale"] = stale_label(cached, now)
+
 
 events = []
 for entry in data["events"]:

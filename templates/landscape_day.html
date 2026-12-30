@@ -108,7 +108,7 @@ footer{position:absolute;bottom:68px;right:72px;font-size:{{t.details}}px}
 <div><small>{{day.day}}{% if day.rain is number and day.rain>0 %} · {{day.rain|round|int}}%{% endif %}</small>{{temp(day.high)}} / {{temp(day.low)}}</div></section>
 {% endfor %}</div>
 {% if am %}
-<div class="mast"><header>{{e.date.strftime('%B %-d  /  %Y')}}</header><h1>{{weekday}}</h1><span>{{weather.condition or 'Forecast'}} &nbsp; · &nbsp; H {{temp(weather.high)}} / L {{temp(weather.low)}}</span></div>
+<div class="mast"><header>{{e.date.strftime('%B %-d  /  %Y')}}</header><h1>{{weekday}}</h1><span>{{weather.condition or 'Forecast'}} &nbsp; · &nbsp; H {{temp(weather.high)}} / L {{temp(weather.low)}}{% if weather_stale %} &nbsp; · &nbsp; {{weather_stale}}{% endif %}</span></div>
 <div class="columns">
 <section><h2>The Day Ahead</h2>{{list_events(e.remaining,'today')}}</section>
 <section><h2>On the Horizon</h2>{{list_events(e.horizon[:4],'future')}}</section>

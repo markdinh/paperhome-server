@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-from solar_plan import TZ, LEAD, DEFAULT, targets, effective
+from solar_plan import TZ, LEAD, DEFAULT, targets
 
 BASE = Path(__file__).resolve().parents[1]
 CACHE_HOURS = (3, 10, 15, 21)
@@ -124,8 +124,8 @@ def hourly():
             print(script,'failed, retaining cached data',flush=True)
     if reason=='cache':
         return
-    guests = (reason!='noon' or guest_due(prefs,now.date()) or
-              effective(plan,now.date())['mode']!='solar' or
+    # Guest images only while a stay is active or a display shows a guest layout.
+    guests = (guest_due(prefs,now.date()) or
               any(not (out/f'display{i}.png').exists() for i in (3,4)))
     env = dict(os.environ, PAPERHOME_TRIGGER=reason,
                PAPERHOME_MAIN_ONLY='0' if guests else '1')

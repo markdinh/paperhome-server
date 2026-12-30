@@ -259,7 +259,8 @@ def sync(only=None):
 
             except Exception as exc:
                 errors["weather"] = type(exc).__name__
-                print("Weather sync failed; retaining cache.", type(exc).__name__)
+                from weather_freshness import age_text
+                print(f"WEATHER SYNC FAILED ({type(exc).__name__}); showing {age_text(cache, now)}.", flush=True)
                 weather = cache.get("weather", {})
                 rows = weather.get("forecast", [])
                 if cache.get("weather_updated","")[:10] != today.isoformat():

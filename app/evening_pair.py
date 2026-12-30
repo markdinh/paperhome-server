@@ -45,10 +45,16 @@ def prepare(today):
     for wide in (False,True):
         path=folder(wide)
         path.mkdir(mode=0o700,parents=True,exist_ok=True)
-        for p in path.glob('????-??-??.json'):
+        for p in [*path.glob('????-??-??.json'), *path.glob('????-??-??.miss')]:
             if p.stem < (today-timedelta(days=2)).isoformat(): p.unlink()
         for day in (today,today+timedelta(days=1)):
             if read_day(day,path): continue
+            miss=path/(str(day)+'.miss')
+            try:
+                # A failed search is retried once per calendar day, not every hour.
+                if miss.read_text().strip()==today.isoformat(): continue
+            except OSError:
+                pass
             try:
                 entry=read_day(day,CACHE)
                 if not entry: continue
@@ -61,7 +67,8 @@ def prepare(today):
                         except (ValueError,KeyError,IndexError,httpx.HTTPError,OSError):
                             continue
                     else:
-                        logging.warning('No matching photo for %s %s',day,path.name)
+                        logging.warning('No matching photo for %s %s; next search tomorrow',day,path.name)
+                        miss.write_text(today.isoformat())
                         continue
                 entry['original_day']=entry['day']
                 entry['day']=str(day)

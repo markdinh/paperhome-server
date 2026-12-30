@@ -44,6 +44,8 @@ class CooldownTest(unittest.TestCase):
         self.assertEqual(gate.remaining(self.out),0)
 
     def test_schedule_after_manual_coalesces_and_rechecks(self):
+        # A display shows a guest layout, so the full publication includes guest images.
+        self.enterContext(patch('settings.load_settings',return_value={'display_layout':'guest-portrait'}))
         with patch.object(render,'render') as home, patch.object(guest_refresh,'refresh_locked') as guest:
             render.main()
             render.main()
@@ -60,6 +62,15 @@ class CooldownTest(unittest.TestCase):
                 run.assert_called_once()
             home.assert_called_once()
             guest.assert_called_once_with(scheduled=True,force=False)
+            self.assertFalse(gate.pending(self.out).exists())
+
+    def test_queued_publication_clears_when_guests_not_needed(self):
+        with patch.object(render,'render') as home, patch.object(guest_refresh,'refresh_locked') as guest:
+            gate.pending(self.out).touch()
+            self.clock.return_value=1000  # outside the shared cooldown
+            render.main()
+            home.assert_called_once()
+            guest.assert_not_called()
             self.assertFalse(gate.pending(self.out).exists())
 
     def test_guest_obeys_longer_shared_interval(self):

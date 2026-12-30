@@ -192,7 +192,7 @@ body.evening{background-image:url("{{e.photo.image}}");background-size:cover;bac
 <div class="shopping-title"><h2>Shopping</h2><small></small></div>
 <div class="home">{% for name in e.groceries %}<span>{{name}}</span>{% else %}No items to buy{% endfor %}</div>
 {% elif e.period=='afternoon' %}
-<header><span>{{weekday}} &nbsp;/&nbsp; {{d.strftime('%-d %B')}}</span>{{range_label(weather)}}</header>
+<header><span>{{weekday}} &nbsp;/&nbsp; {{d.strftime('%-d %B')}}</span>{{range_label(weather)}}{% if weather_stale %}<span class="stale"> · {{weather_stale}}</span>{% endif %}</header>
 {{art()}}
 {% if hourly_graph %}{% include "hourly_graph.html" %}{% endif %}
 {{week()}}

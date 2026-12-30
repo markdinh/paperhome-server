@@ -15,20 +15,39 @@ def publish(src,dst):
     finally:
         if os.path.exists(p): os.unlink(p)
 
+def guest_images_needed():
+    """Guest images are rendered only while a stay is active or a display shows a guest layout.
+
+    PAPERHOME_MAIN_ONLY=0/1 from a caller still decides; missing guest images are always rendered.
+    """
+    choice = os.getenv('PAPERHOME_MAIN_ONLY')
+    if choice in ('0', '1'):
+        return choice == '0'
+    if not all((OUT/f'display{n}.png').is_file() for n in (3, 4)):
+        return True
+    from datetime import datetime
+    from efficiency import TZ, guest_due
+    from settings import load_settings
+    return guest_due(load_settings(), datetime.now(TZ).date())
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     with (OUT / ".render.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         from render_cooldown import pending, remaining
         began = time.monotonic()
+        # A caller's main-only request leaves a queued full publication pending.
+        # Otherwise the guest rule decides, and the queued publication is satisfied either way.
         main_only = os.getenv('PAPERHOME_MAIN_ONLY') == '1'
+        guests = not main_only and guest_images_needed()
         images = [OUT/f'display{i}.png' for i in range(1,5)]
         def stamps():
             return [p.stat().st_mtime_ns if p.exists() else 0 for p in images]
         before = stamps()
         manual = os.getenv("PAPERHOME_MANUAL_RENDER") == "1"
         # Manual jobs already checked under sync.lock before syncing sources.
-        if not manual and (delay := remaining(OUT, numbers=(1,2) if main_only else (1,2,3,4))):
+        if not manual and (delay := remaining(OUT, numbers=(1,2,3,4) if guests else (1,2))):
             pending(OUT).touch()
             print(f"Render queued during shared cooldown ({delay:.1f}s remaining).", flush=True)
             return
@@ -37,9 +56,10 @@ def main():
             with track(OUT,"home"):
                 render(Path(temp) / "fingerprint")
         # Do not consume a pending full publication on a main-only request.
-        if not main_only:
+        if guests:
             from guest_refresh import refresh_locked
             refresh_locked(scheduled=True, force=manual)
+        if not main_only:
             pending(OUT).unlink(missing_ok=True)
         after = stamps()
         usage = resource.getrusage(resource.RUSAGE_CHILDREN)
