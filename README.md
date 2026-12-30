@@ -70,7 +70,7 @@ Optional files in `data/private/`: `favorites.json` (edited in Settings), `dinin
 | `tools/sync.py` | HA/calendar sync and render with shared lock |
 | `tools/install_themes.py`, `tools/build_theme_packs.py` | Install the release theme packs; rebuild them from PNG sources |
 
-The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. Nine AI-generated artwork packs, free to use, are published with each release; install them with `tools/install_themes.py` or the theme importer in Settings ([docs/THEMES.md](docs/THEMES.md)). A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `botanical` as PNG or WebP, plus optional scenes and decorations.
+The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. Nine AI-generated artwork packs, free to use, are published with each release; install them with `tools/install_themes.py` or the theme importer in Settings ([docs/THEMES.md](docs/THEMES.md)). A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `night` as WebP or PNG. Use lossless WebP for new artwork. Existing packs with secondary illustrations remain supported.
 
 ## Connect optional integrations
 

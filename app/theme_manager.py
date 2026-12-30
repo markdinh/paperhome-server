@@ -6,6 +6,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from PIL import Image
 from settings import load_settings
+from theme_webp import clean_webp
 
 ROOT = Path(__file__).resolve().parents[1] / 'themes'
 TZ = ZoneInfo(SITE["timezone"])
@@ -25,12 +26,11 @@ def default_id(site=SITE, root=ROOT):
     installed=(root/RELEASE_DEFAULT/'theme.json').is_file() and art_file(root/RELEASE_DEFAULT/'artwork','sunny')
     return site.get('default_theme') or (RELEASE_DEFAULT if installed else 'demo-coast')
 DEFAULT_ID = default_id()
-PALETTE = [(0,0,0),(255,255,255),(0,0,255),(0,128,0),(255,0,0),(255,255,0)]
 SCENES = ('sunny','foggy','rainy','night')
 ACCENTS = {'green':'#008000','blue':'#0000ff','black':'#000000'}
 FONTS = {'serif':'Liberation Serif','sans':'Liberation Sans'}
 MAX_ZIP = 32*1024*1024
-DECORATIONS = ('market','birds','citrus','breakfast')
+LEGACY_ART = ('botanical','market','birds','citrus','breakfast')
 DEFAULT = dict(evening_mode='gallery',theme_mode='rotate',fixed_theme=DEFAULT_ID,enabled_themes=[DEFAULT_ID],interval='weekly',order='shuffle',weekday=0,scene_mode='weather_time',fixed_scene='sunny',daylight_mode='automatic',night_start='18:00',night_end='06:00',artwork_prominence='balanced',adaptive_layout=True)
 
 def manifest(data):
@@ -49,6 +49,11 @@ def placeholder(dest):
             and not ((dest/'artwork').exists() and any((dest/'artwork').iterdir())))
 
 
+def complete_artwork(names):
+    # Before four-scene packs, botanical was required and night was optional.
+    return {'sunny', 'foggy', 'rainy'} <= names and bool({'night', 'botanical'} & names)
+
+
 def registry():
     result={}
     if not ROOT.exists(): return result
@@ -58,8 +63,9 @@ def registry():
             m=manifest(json.loads((directory/'theme.json').read_text()))
             if directory.name!=m['id']: continue
             art=directory/'artwork'
-            if not all(art_file(art,s) for s in ('sunny','foggy','rainy','botanical')): continue
-            result[m['id']]={**m,'scenes':[s for s in SCENES if art_file(art,s)], 'artwork':[s for s in (*SCENES,'botanical',*DECORATIONS) if art_file(art,s)]}
+            available = [s for s in (*SCENES, *LEGACY_ART) if art_file(art, s)]
+            if not complete_artwork(set(available)): continue
+            result[m['id']] = {**m, 'scenes': [s for s in SCENES if s in available], 'artwork': available}
         except (OSError,ValueError,TypeError): continue
     return result
 
@@ -130,7 +136,7 @@ def choose(p,themes,now,weather):
 
 def asset_path(key,scene):
     themes=registry()
-    if key not in themes or scene not in (*SCENES,'botanical',*DECORATIONS): raise ValueError('Unknown artwork')
+    if key not in themes or scene not in (*SCENES,*LEGACY_ART): raise ValueError('Unknown artwork')
     path=art_file(ROOT/key/'artwork',scene)
     if path is None: raise ValueError('Artwork unavailable')
     return path
@@ -142,15 +148,7 @@ def data_uri(path):
 def apply_theme(data,now):
     themes=registry(); p=prefs(); p=validate_preferences(p,themes); result=choose(p,themes,now,data.get('weather',{})); m=themes[result['theme']]
     data['vintage_hero']=data_uri(asset_path(m['id'],result['scene']))
-    data['vintage_botanical']=data_uri(asset_path(m['id'],'botanical'))
-    data['premium_vintage']=m['id'] in ('vintage-california','coastal-woodblock','marine-layer')
     data['premium_family']=m['id']
-    if data['premium_vintage']:
-        choices=[x for x in ('market','birds','citrus','breakfast') if art_file(ROOT/m['id']/'artwork',x)]
-        if choices:
-            day=now.astimezone(TZ).date() if now.tzinfo else now.date()
-            selected=choices[day.toordinal()%len(choices)]
-            data['vintage_botanical']=data_uri(art_file(ROOT/m['id']/'artwork',selected))
     data['vintage_icon']=data.get('weather',{}).get('icon','cloud')
     if result['scene']=='night' or (result['night'] and result['scene']!='rainy'):
         data['vintage_icon']='night' if data['vintage_icon']=='sun' else 'cloud-night'
@@ -170,8 +168,6 @@ def archive_theme(key, action):
 
 def import_theme(blob, replace_id=None):
     if len(blob)>MAX_ZIP: raise ValueError('Theme ZIP exceeds 32 MiB')
-    required={'sunny','foggy','rainy','botanical'}
-    optional={'night',*DECORATIONS}
     try:
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
             files=[x for x in z.infolist() if not x.is_dir()]
@@ -181,7 +177,7 @@ def import_theme(blob, replace_id=None):
             stems=[n[len('artwork/'):].rsplit('.',1)[0] for n in art]
             valid=all(n.startswith('artwork/') and n.count('/')==1 and n.endswith(ART_TYPES) for n in art)
             if (not valid or 'theme.json' not in names or len(names)!=len(set(names)) or len(stems)!=len(set(stems))
-                    or not required.issubset(stems) or set(stems)-required-optional):
+                    or not complete_artwork(set(stems)) or set(stems).difference(SCENES, LEGACY_ART)):
                 raise ValueError('ZIP must contain theme.json, optional NOTICE.txt and required artwork (PNG or WebP); no other files')
             if sum(x.file_size for x in files)>48*1024*1024 or any(x.flag_bits&1 for x in files): raise ValueError('Oversized or encrypted ZIP')
             m=manifest(json.loads(z.read('theme.json')))
@@ -200,18 +196,16 @@ def import_theme(blob, replace_id=None):
                     text=notice.decode('utf-8')
                     if any(ord(c)<32 and c not in '\n\r\t' for c in text): raise ValueError('NOTICE.txt must be plain text')
                     (stage/'NOTICE.txt').write_text(text)
-                pal=Image.new('P',(1,1)); pal.putpalette([c for rgb in PALETTE for c in rgb]+[0]*(768-18))
                 for name in art:
                     data=z.read(name)
+                    if name.endswith('.webp'):
+                        (stage/name).write_bytes(clean_webp(data))
+                        continue
                     with Image.open(io.BytesIO(data)) as im:
-                        kind='WEBP' if name.endswith('.webp') else 'PNG'
-                        if im.format!=kind or getattr(im,'n_frames',1)!=1 or not 32<=im.width<=2400 or not 32<=im.height<=2400 or im.width*im.height>4_000_000: raise ValueError('Artwork must be a static PNG or WebP within size limits')
+                        if im.format!='PNG' or getattr(im,'n_frames',1)!=1 or not 32<=im.width<=2400 or not 32<=im.height<=2400 or im.width*im.height>4_000_000: raise ValueError('Artwork must be a static PNG or WebP within size limits')
                         rgba=im.convert('RGBA'); bg=Image.new('RGBA',im.size,'white'); bg.alpha_composite(rgba)
                         rgb=bg.convert('RGB')
-                        # Re-encoding strips metadata; lossless WebP (VP8L) stays lossless.
-                        if kind=='WEBP' and data[12:16]==b'VP8L': rgb.save(stage/name,'WEBP',lossless=True,method=6)
-                        elif kind=='WEBP': rgb.save(stage/name,'WEBP',quality=92,method=6)
-                        else: rgb.save(stage/name,optimize=True)
+                        rgb.save(stage/name,optimize=True)
                 previous=None
                 if replace_id is not None:
                     previous=archive_theme(replace_id,'updated')

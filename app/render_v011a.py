@@ -94,25 +94,6 @@ from calendar_view import build_calendar
 
 data.update(build_calendar(now))
 
-# PaperHome v0.7 rich theme assets
-hero_map = {
-    "sun": (BASE/"assets/themes/coastal/header_sunny.png").as_uri(),
-    "rain": (BASE/"assets/themes/coastal/header_rainy.png").as_uri(),
-    "cloud": (BASE/"assets/themes/coastal/header_foggy.png").as_uri()
-}
-
-weather_icon_name = data.get("weather", {}).get("icon", "cloud")
-
-data["hero_scene"] = hero_map.get(
-    weather_icon_name,
-    (BASE/"assets/themes/coastal/header_foggy.png").as_uri()
-)
-# PaperHome artwork pack v0.7B
-if str(data.get("weather", {}).get("condition", "")).lower() in ("clear", "clear-night"):
-    data["hero_scene"] = (BASE/"assets/themes/coastal/header_night.png").as_uri()
-data["botanical_scene"] = (BASE/"assets/themes/coastal/botanical_camellia.png").as_uri()
-data["grocery_qr_placeholder"] = (BASE/"assets/common/qr_placeholder.svg").as_uri()
-
 env = Environment(
     loader=FileSystemLoader(BASE / "templates"),
     autoescape=select_autoescape(["html"])
@@ -121,17 +102,6 @@ env = Environment(
 owners = SITE["owners"]
 env.globals.update(owners=owners, owner_class=lambda owner:
                    "owner" + str(owners.index(owner)) if owner in owners else "shared")
-template_name = "dashboard_rich.html"
-try:
-    html = env.get_template(template_name).render(**data)
-except Exception:
-    html = env.get_template("dashboard.html").render(**data)
-
-
-
-
-
-# BEGIN PaperHome v0.9
 from theme_manager import apply_theme
 theme = apply_theme(data, now)
 from typography import render_style

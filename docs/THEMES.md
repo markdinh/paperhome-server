@@ -6,13 +6,11 @@
 
 ## Theme packs
 
-The artwork packs are published as assets of each server release (from 2.6.0) rather than kept in Git:
+Theme packs are separate release assets. Keep artwork out of Git.
 
-| Pack | Scenes and decorations |
-| --- | --- |
-| `vintage-california` (default for new installs) | sunny, foggy, rainy, night, botanical, market, birds, citrus, breakfast |
-| `botanical`, `coastal-woodblock`, `marine-layer`, `mid-century-modern` | the same nine images |
-| `cypress-grove`, `harbor-life`, `retro-gaming`, `tidepool` | sunny, foggy, rainy, night, botanical |
+**Verified locally** — All nine packs now use four scenes each, `sunny`, `foggy`, `rainy` and `night`. The themes are Botanical, Coastal Woodblock, Cypress Grove, Harbor Life, Marine Layer, Mid-Century Modern, Retro Gaming, Tidepool and Vintage California (the default).
+
+**Compatibility** — The updated server accepts existing five- and nine-image packs. Older packs with `botanical` and no `night` still fall back to foggy at night. The four current layouts use only the scene image from the theme. The importer preserves any legacy illustrations. Upgrade the server before installing four-scene packs. Server 2.6.0 still requires `botanical`.
 
 Each `paperhome-theme-<id>.zip` contains `theme.json`, `NOTICE.txt` and `artwork/<scene>.webp`. `SHA256SUMS` lists every pack.
 
@@ -32,10 +30,12 @@ When `default_theme` isn't set, a new install uses `vintage-california` once tha
 
 ### Image format
 
-Artwork may be PNG or WebP; WebP is used when both exist. The release packs are WebP at the original pixel size (about 1672×941): lossy quality 90, or lossless for small flat images. That brings the nine packs from 121 MB of PNG to 17 MB. The displays reduce every image to six ink colors, and a check against the originals found the WebP differences no larger on the panel than invisible ±1 noise. Re-encoding removes embedded metadata, so the AI-generation notice travels in `NOTICE.txt`.
+**Use lossless WebP for new artwork**, both masters and release packs. Existing PNG masters remain supported. WebP takes precedence when both exist. Dashboard output remains PNG.
 
-Maintainers rebuild the packs from a folder of PNG themes with `tools/build_theme_packs.py SOURCE OUTPUT`; it only reads the source.
+**Verified locally** — The importer decodes static WebP for validation, strips container metadata and copies the encoded image and alpha data without recompression. Metadata-free packs keep identical WebP bytes. Legacy lossy WebP remains importable. Previously installed files stay unchanged until updated from a pack. A fresh install may differ slightly from an older installation that recompressed the same lossy artwork.
 
-### Make your own
+**Verified locally** — The nine lossless packs reproduce all 36 original PNG scenes exactly. For new packs, run `tools/build_theme_packs.py SOURCE OUTPUT` with one folder per theme under SOURCE. Each folder needs a manifest and the four masters under `artwork/`. The builder strips metadata, preserves lossless WebP image data and converts PNG masters to lossless WebP at original dimensions. It rejects lossy WebP masters and packs over 32 MiB. Keep the masters outside Git. To build from the local theme tree, run `python tools/build_theme_packs.py themes OUTPUT` with a fresh output directory. The builder skips the generated demo. Publish only the nine ZIPs and `SHA256SUMS`.
 
-A theme ZIP holds `theme.json` (`{"id": "my-theme", "name": "My Theme", "accent": "green|blue|black", "font": "serif|sans"}`), an optional `NOTICE.txt` (plain text, up to 16 KiB), and `artwork/sunny`, `foggy`, `rainy` and `botanical` as `.png` or `.webp`. `night`, `market`, `birds`, `citrus` and `breakfast` are optional. Images must be static, 32–2400 px on each side and at most 4 megapixels; the ZIP must stay under 32 MiB.
+## Make your own
+
+A theme ZIP holds `theme.json` (`{"id": "my-theme", "name": "My Theme", "accent": "green|blue|black", "font": "serif|sans"}`), an optional `NOTICE.txt` (plain text, up to 16 KiB), and `artwork/sunny`, `foggy`, `rainy` and `night` as `.webp` or `.png`. Images must be static, 32–2400 px on each side and at most 4 megapixels; the ZIP must stay under 32 MiB.

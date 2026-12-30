@@ -26,6 +26,57 @@ class WebpThemeTest(unittest.TestCase):
     def required(self, fmt='WEBP', suffix='.webp', **options):
         return {f'artwork/{s}{suffix}': art(fmt, **options) for s in ('sunny', 'foggy', 'rainy', 'botanical')}
 
+    def test_four_scenes_replace_legacy_pack_and_render_without_decoration(self):
+        files = self.required()
+        files['artwork/night.webp'] = art('WEBP')
+        for name in ('market', 'birds', 'citrus', 'breakfast'):
+            files[f'artwork/{name}.webp'] = art('WEBP')
+        key = 'vintage-california'
+        tm.import_theme(pack(files, key))
+        self.assertEqual(len(tm.registry()[key]['artwork']), 9)
+        current = {f'artwork/{s}.webp': art('WEBP') for s in tm.SCENES}
+        tm.import_theme(pack(current, key), replace_id=key)
+        self.assertEqual(tm.registry()[key]['artwork'], list(tm.SCENES))
+        data = {}
+        with patch.object(tm, 'prefs', return_value=dict(tm.DEFAULT, fixed_theme=key, enabled_themes=[key])):
+            tm.apply_theme(data, tm.datetime(2026, 1, 1, 12, tzinfo=tm.TZ))
+        self.assertIn('vintage_hero', data)
+        self.assertNotIn('vintage_botanical', data)
+        del current['artwork/night.webp']
+        with self.assertRaises(ValueError):
+            tm.import_theme(pack(current))
+
+    def test_release_builder_includes_only_four_scenes(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('builder', Path(__file__).resolve().parents[1] / 'tools/build_theme_packs.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        source = self.root / 'source'
+        (source / 'artwork').mkdir(parents=True)
+        (source / 'theme.json').write_text('{"id":"test-pack","name":"Test pack"}')
+        for scene in ('sunny', 'foggy', 'rainy', 'botanical'):
+            (source / 'artwork' / f'{scene}.png').write_bytes(art('PNG'))
+        with self.assertRaises(SystemExit):
+            builder.build(source, self.root)
+        (source / 'artwork/night.webp').write_bytes(art('WEBP', lossless=True))
+        original = Image.effect_noise((640, 480), 80).convert('RGB')
+        original.save(source / 'artwork/sunny.png')
+        result = builder.build(source, self.root)
+        with zipfile.ZipFile(result) as z:
+            with Image.open(io.BytesIO(z.read('artwork/sunny.webp'))) as decoded:
+                self.assertEqual(decoded.convert('RGB').tobytes(), original.tobytes())
+            self.assertEqual(z.read('artwork/night.webp'), (source / 'artwork/night.webp').read_bytes())
+            for scene in tm.SCENES:
+                self.assertEqual(z.read(f'artwork/{scene}.webp')[12:16], b'VP8L')
+        master = source / 'artwork/night.webp'
+        master.write_bytes(art('WEBP', quality=90))
+        with self.assertRaises(ValueError):
+            builder.encode(master)
+        with zipfile.ZipFile(result) as z:
+            self.assertEqual(set(z.namelist()), {'theme.json', 'NOTICE.txt', *(f'artwork/{s}.webp' for s in tm.SCENES)})
+        tm.import_theme(result.read_bytes())
+        self.assertIn('test-pack', tm.registry())
+
     def test_webp_pack_installs_and_registers(self):
         files = self.required(quality=90)
         files['artwork/night.webp'] = art('WEBP', lossless=True)
@@ -36,6 +87,39 @@ class WebpThemeTest(unittest.TestCase):
         self.assertEqual(night.suffix, '.webp')
         self.assertEqual(night.read_bytes()[12:16], b'VP8L')  # lossless stays lossless
         self.assertTrue(tm.data_uri(night).startswith('data:image/webp;base64,'))
+
+    def test_import_preserves_webp_payloads_and_removes_metadata(self):
+        for lossless in (False, True):
+            for color in ('#5a7d7c', '#5a7d7c80'):
+                with self.subTest(lossless=lossless, color=color):
+                    im = Image.new('RGBA', (64, 48), color)
+                    im.putpixel((2, 3), (255, 100, 17, 255))
+                    def encoded(**options):
+                        out = io.BytesIO()
+                        im.save(out, 'WEBP', quality=37, lossless=lossless, **options)
+                        return out.getvalue()
+                    original = encoded()
+                    tagged = encoded(exif=b'private', xmp=b'private', icc_profile=b'private')
+                    self.assertIn(b'private', tagged)
+                    files = self.required()
+                    files['artwork/sunny.webp'] = tagged
+                    files['artwork/night.webp'] = original
+                    key = f'webp-{int(lossless)}-{len(color)}'
+                    tm.import_theme(pack(files, key))
+                    for scene in ('sunny', 'night'):
+                        self.assertEqual(tm.asset_path(key, scene).read_bytes(), original)
+
+    def test_webp_container_must_be_complete_and_static(self):
+        image = art('WEBP')
+        animated = io.BytesIO()
+        Image.new('RGB', (64, 48)).save(animated, 'WEBP', save_all=True,
+            append_images=[Image.new('RGB', (64, 48), 'red')], duration=100)
+        for bad in (image[:-1], image + b'trailing', animated.getvalue()):
+            files = self.required()
+            files['artwork/sunny.webp'] = bad
+            with self.assertRaises(ValueError):
+                tm.import_theme(pack(files))
+        self.assertFalse(tm.registry())
 
     def test_mixed_png_and_webp_is_allowed(self):
         files = self.required(); files['artwork/sunny.png'] = art('PNG'); del files['artwork/sunny.webp']
