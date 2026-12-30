@@ -2,7 +2,7 @@
 
 A self-hosted dashboard renderer and backend for Samsung E-Paper displays, built with FastAPI, Jinja2, Playwright/Chromium and Pillow. Companion app: [PaperHome](https://github.com/markdinh/paperhome).
 
-**Server 2.6.0** ([release notes](https://github.com/markdinh/paperhome-server/releases/tag/v2.6.0)). This repository is the single codebase for both the public demo and the maintainer's own installation, which runs this exact code in daily use on two displays. Household settings live outside the repository (see *Configuration*). Pairs with PaperHome client 0.4.19. Private data, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
+**Server 2.7.0** ([release notes](https://github.com/markdinh/paperhome-server/releases/tag/v2.7.0)). This repository is the single codebase for both the public demo and the maintainer's own installation. Household settings live outside the repository (see *Configuration*). Compatible with PaperHome clients 0.4.19 and 0.4.20. Private data, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
 
 ## Features
 
@@ -68,9 +68,9 @@ Optional files in `data/private/`: `favorites.json` (edited in Settings), `dinin
 | `shopping/` | Optional separate, stay-scoped guest list application |
 | `tools/setup.py` | Non-destructive local demo initialization |
 | `tools/sync.py` | HA/calendar sync and render with shared lock |
-| `tools/install_themes.py`, `tools/build_theme_packs.py` | Install the release theme packs; rebuild them from PNG sources |
+| `tools/install_themes.py`, `tools/build_theme_packs.py` | Install the release theme packs; build them from lossless WebP or PNG masters |
 
-The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. Nine AI-generated artwork packs, free to use, are published with each release; install them with `tools/install_themes.py` or the theme importer in Settings ([docs/THEMES.md](docs/THEMES.md)). A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `night` as WebP or PNG. Use lossless WebP for new artwork. Existing packs with secondary illustrations remain supported.
+The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. The [2.7.0 release](https://github.com/markdinh/paperhome-server/releases/tag/v2.7.0) includes 14 free AI-generated artwork packs with 56 full-color scenes. Upgrade the server before installing four-scene packs. You can install them with `tools/install_themes.py` or the theme importer in Settings ([docs/THEMES.md](docs/THEMES.md)). A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `night` as WebP or PNG. Use lossless WebP for new artwork. Existing packs with secondary illustrations remain supported.
 
 ## Connect optional integrations
 
