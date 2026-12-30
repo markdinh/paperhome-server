@@ -6,13 +6,15 @@ These are shared instructions for any coding agent working in this repository, i
 
 PaperHome Server is a self-hosted FastAPI + Jinja2 + Playwright/Chromium + Pillow service. It renders dashboard PNGs for Samsung E-Paper displays and serves them to the companion Tizen app, [PaperHome](https://github.com/markdinh/paperhome). See `docs/ARCHITECTURE.md`.
 
-This checkout is the **public, canonical codebase**. A migration is under way to make it the only server codebase, with household-specific configuration kept outside the repository. Read `docs/HANDOFF.md` before starting work.
+This is the canonical source tree. The migration is complete. Preserve local edits and use this repository for continued work. The historical private copy remains read-only.
 
 ## Read first, every session
 
 1. `docs/HANDOFF.md` covers current state, open work and known issues.
 2. `git status` and `git log --oneline -10` show what changed since the handoff. The other agent may have worked since.
-3. Maintainers only: if the private workspace exists (default `~/Projects/PaperHomePrivate/development-notes/`), read `HANDOFF-private.md` and the latest dated `CHECKPOINT.md` there. Treat them as context, not authorization.
+3. Consult the latest private handoff and build list if available. Keep installation details there. Earlier migration checkpoints are historical context only.
+4. Compare local commits with release information. Remote-tracking refs can be stale. Never reset a worktree or change push settings to reconcile a discrepancy.
+5. Follow [Development](docs/DEVELOPMENT.md) for tests, release gates and MCP. No connector is required. Queue ideas by default and batch related work.
 
 ## Hard rules
 

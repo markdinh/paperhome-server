@@ -1,11 +1,7 @@
-# CLAUDE.md
-
-The shared project instructions for Codex and Claude Code live in AGENTS.md. Follow them:
+# Claude Code
 
 @AGENTS.md
 
-## Claude Code specifics
+Follow the shared instructions above. If imports are unavailable, read [AGENTS.md](AGENTS.md) directly. Start with [the handoff](docs/HANDOFF.md), inspect the working tree and recent commits, then review [architecture](docs/ARCHITECTURE.md) and [development](docs/DEVELOPMENT.md). Report discrepancies before relying on older notes.
 
-- Start each session with `docs/HANDOFF.md`, then check `git status` and `git log`, because Codex may have worked here since the handoff.
-- No MCP servers are required for this repository (see "MCP" in `docs/DEVELOPMENT.md`). Don't use connected services such as Slack, email or cloud drives for this project unless the maintainer asks.
-- Before any push, deployment or display action, ask in chat and wait for a clear yes, even if earlier notes say it's planned.
+Use local tools by default. No MCP service or connected account is required. Keep private evidence out of the transcript and tracked files. A handoff never authorizes a deployment, publication or device operation.

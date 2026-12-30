@@ -10,8 +10,9 @@ Requires Python 3.11+ and a local Chromium. Linux is the reference platform. On 
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
-cp examples/runtime.env .env      # .env is ignored by Git
+test -f .env || cp examples/runtime.env .env
 . ./.env
+# On macOS override PAPERHOME_CHROMIUM with the local Chrome executable here.
 python tools/setup.py             # fictional household, neutral art, random admin password
 python tools/sync.py              # sync (skips unconfigured integrations) + render
 python -m uvicorn --app-dir app server:app --host 127.0.0.1 --port 8080 --no-access-log --no-proxy-headers
@@ -19,7 +20,7 @@ python -m uvicorn --app-dir app server:app --host 127.0.0.1 --port 8080 --no-acc
 
 The admin password is in `data/private/admin-password`. Sign in as `admin` at `http://127.0.0.1:8080/`.
 
-`requirements.txt` pins the top-level packages to the versions running in production. `docs/production-dependencies.txt` is the full frozen production set [verified 2026-12-29 against `pip freeze` on the server].
+`requirements.txt` pins the top-level packages. `docs/production-dependencies.txt` records the dependency snapshot. Verify it against the target environment before deploying.
 
 ## 2. Tests
 
@@ -29,25 +30,15 @@ PYTHONPATH=app python -m unittest discover -s tests -v
 PAPERHOME_CHROMIUM=/path/to/chromium python tools/sync.py   # renders all four images
 ```
 
-- **[verified 2026-12-29]** 84 tests, all passing; 1 skipped (font binaries not installed). Run in a clean export (`git ls-files -co --exclude-standard`) after `tools/setup.py`, Python 3.12, macOS. `tools/sync.py` rendered all four demo images with local Chrome.
-- **Household comparison (maintainers):** copy the household config from the private workspace into a scratch copy of this tree with a copy of production data, render with `PAPERHOME_MANUAL_RENDER=1 python app/render.py`, and compare with the private code's output. On 2026-12-29 all four images were pixel-identical.
+- **Verified on the 2.7.0 source export** with Python 3.12 and local Chrome. All 122 tests passed and a fresh demo produced four correctly sized PNGs. A subsequent idle render can skip existing guest images. In a disposable demo, set `PAPERHOME_MAIN_ONLY=0` to include guests and `PAPERHOME_MANUAL_RENDER=1` to bypass cooldown.
+- For a household comparison, use an authorized isolated copy and the same data, time, artwork and fonts on each side. Never store actual screenshots or configuration in Git. The earlier 2.5.0 pixel comparison does not establish current equivalence.
 - Not covered by tests: real Tizen firmware, hardware wake and power, Google OAuth, Home Assistant, live feeds, the shopping deployment. Say so when reporting results.
 
-## 3. Private configuration (maintainers) [planned layout, folders created 2026-12-28]
+## 3. Private configuration
 
-Household values never live in this repository. The private workspace sits next to it:
+Use a fresh export for the demo and keep credentials out of the test environment. Review `examples/runtime.env` before sourcing it. Use the same environment for the dashboard, jobs and workers. An empty display allowlist denies device access.
 
-```text
-~/Projects/PaperHomePrivate/          never published, not a Git remote
-├── server/credentials/   OAuth client, HA token (currently empty: nothing moved yet)
-├── server/household/     installation config, guest suite data
-├── tizen/signed-packages/
-├── artwork/              artwork without redistribution rights
-├── backups/              verified snapshots of the original repos
-└── development-notes/    checkpoints, migration plans, HANDOFF-private.md
-```
-
-The goal is for the runtime to load private values through environment variables (`PAPERHOME_*`, `SHOP_*`, `PAPERHOME_ADMIN_PASSWORD_FILE`, ...) and paths under `data/private/`, so the same code runs both the demo and the household. Until the migration is done, the household install still runs from the private 2.5.0 code.
+`app/runtime.py` loads the installation override or example, then selected shared shopping fields, then supported environment overrides. See the README for field names. Keep real configuration in protected external storage and provision runtime copies only at ignored paths. Treat the settings database, logs, outputs, backups and guest access files as private. Keep the shopping account separate.
 
 ## 4. Privacy scan before every commit
 
@@ -64,31 +55,21 @@ Also check that no files under `data/`, `output/`, `*.db`, `*.log`, `*.wgt` or `
 
 ## 5. Deployment (maintainers only, never without an explicit request)
 
-**[reported]** The current production procedure:
+For a separately approved Linux deployment, review the examples under `deploy/` against the target account, paths and service manager.
 
-1. Before changing anything, compare the live files with the expected hashes. Files on the live server can drift from the Mac copy. 31 differed at the 2026-12-28 checkpoint.
-2. Back up the affected live files and keep a rollback snapshot.
-3. Copy over only the intended files. Preserve ownership. Never overwrite live settings, caches, `data/` or `output/`.
-4. Restart the affected units, then check `/health`, authenticated settings access, image delivery to an allowed display IP, and memory headroom.
+1. Record the release, live file hashes and service state. Verify a rollback snapshot of code, service definitions and affected settings. Preserve permissions and runtime data.
+2. Test a staged copy before switching. Coordinate with the render lock and avoid scheduled wakes. Review `deploy/hardening.conf` against actual writable paths and Chromium requirements.
+3. Switch only approved artifacts and restart only affected units. Check `/health`, Settings authentication, display access, expected PNG dimensions, diagnostics and memory. An idle guest layout can retain its previous file.
+4. On failure restore prior artifacts and unit definitions from the verified snapshot, restart affected units and repeat checks. Preserve newer household data. Roll back the client separately if needed.
 
-Host details (SSH alias, addresses, unit paths) are private. The private repo has an `ssh.conf` template and the real `ssh.local.conf`. **[planned]** Parameterized deploy examples will be added under `deploy/`.
+See the client development guide for signed packages and staged panel tests. Do not trigger a wake for a dashboard check.
 
-Display rollouts (new Tizen packages) happen through the server's package host and are covered in the PaperHome repo's `docs/DEVELOPMENT.md`. Agents must not trigger installs or wakes.
+## 6. Git and releases
 
-## 6. Git and GitHub
-
-- `origin` = `https://github.com/markdinh/paperhome-server` (fetch). The push URL is set to `file:///dev/null` locally on purpose.
-- Work on local branches (e.g. `migration/2.5.0`) from `origin/main`. Pushing and releases happen only when the maintainer asks.
-- Public contributions to keep in mind live in the client repo: issue #1 (EM32DX compatibility) and PR #2 (start after every boot).
+Check `git status -sb`, `git log -5 --oneline` and `git branch -vv`. Remote-tracking refs can lag behind releases. If network access is appropriate, `git ls-remote origin refs/heads/main` checks the published tip without updating the checkout. Some maintainer clones intentionally disable pushes. Leave that protection in place. Deployment, publishing commits and creating a release each require authorization.
 
 ## 7. MCP (Model Context Protocol)
 
-**No MCP server is required** to develop, test or deploy this project, in either Codex or Claude Code. Neither repository has a project MCP config (`.mcp.json` or `.codex/`) [verified].
+**No MCP server is required.** Codex and Claude Code can use the same local files, shell commands and tests. Neither build reads an MCP configuration. No API key, cloud account or production access is needed for the synthetic tests.
 
-| Tool | MCP status |
-|---|---|
-| Codex | Uses the ChatGPT app's built-in `node_repl` MCP server for shell and JS execution. It isn't project-specific and needs no setup. [verified in local Codex config, values not copied] |
-| Claude Code | Uses built-in tools. Account connectors (mail, chat, drives) aren't needed and shouldn't be used for this project unless asked. |
-| Design Studio MCP (optional, private experiment) | A Mac-only stdio FastMCP adapter (`mcp>=1.12,<2`, Jinja2, Pillow, Playwright, qrcode) exposes `design_catalog`, `inspect_design`, `render_sample` and `save_design_draft` for previewing editions. It lives in the private repo's `private/experiments/` and isn't part of this codebase. |
-
-If you add an MCP server to this project, register it per user (`claude mcp add ...` or `~/.codex/config.toml`) and pass credentials through environment variables. Never commit tokens. A committed `.mcp.json` may only reference env var names.
+The private Design Studio experiment is parked and absent from this repository. Only when separately requested, register a local stdio entry named `paperhome_studio` in the agent's user configuration. Set the command to the isolated Python interpreter, the argument to the absolute path of the private `tools/studio_mcp.py`, and the working directory to that experiment. Its dependency file specifies `mcp>=1.12,<2`, Jinja2, Pillow, Playwright and qrcode. Use synthetic data only. Check `design_catalog` first. Inspection and sample rendering are separate from `save_design_draft`, which writes private draft state. Do not enable production access, auto-approval or network exposure.

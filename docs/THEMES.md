@@ -8,7 +8,7 @@
 
 Theme packs are separate release assets. Keep artwork out of Git.
 
-**Verified locally** — [Server 2.7.0](https://github.com/markdinh/paperhome-server/releases/tag/v2.7.0) includes 14 packs. Each contains four full-color lossless WebP scenes for sunny, foggy, rainy and nighttime conditions.
+**Released** — [Server 2.7.0](https://github.com/markdinh/paperhome-server/releases/tag/v2.7.0) includes 14 packs. Each contains four full-color lossless WebP scenes for sunny, foggy, rainy and nighttime conditions.
 
 | Collection | Themes |
 | --- | --- |
@@ -39,7 +39,7 @@ When `default_theme` isn't set, a new install uses `vintage-california` once tha
 
 **Verified locally** — The importer decodes static WebP for validation, strips container metadata and copies the encoded image and alpha data without recompression. Metadata-free packs keep identical WebP bytes. Legacy lossy WebP remains importable. Previously installed files stay unchanged until updated from a pack. A fresh install may differ slightly from an older installation that recompressed the same lossy artwork.
 
-**Verified locally** — The original nine packs were rebuilt losslessly from the 36 retained PNG scenes. For new packs, run `tools/build_theme_packs.py SOURCE OUTPUT` with one folder per theme under SOURCE. Each folder needs a manifest and the four masters under `artwork/`. The builder strips metadata, preserves lossless WebP image data and converts PNG masters to lossless WebP at original dimensions. It rejects lossy WebP masters and packs over 32 MiB. Keep the masters outside Git. To build from the local theme tree, run `python tools/build_theme_packs.py themes OUTPUT` with a fresh output directory. The builder skips the generated demo. Publish only the 14 ZIPs and `SHA256SUMS`.
+**Verified** — The original nine packs were rebuilt losslessly from the 36 retained PNG scenes. For new packs, run `tools/build_theme_packs.py SOURCE OUTPUT` with one folder per theme under SOURCE. Each folder needs a manifest and the four masters under `artwork/`. The builder strips metadata, preserves lossless WebP image data and converts PNG masters to lossless WebP at original dimensions. It rejects lossy WebP masters and packs over 32 MiB. Keep the masters outside Git. To build from the local theme tree, run `python tools/build_theme_packs.py themes OUTPUT` with a fresh output directory. The builder skips the generated demo. Publish only the 14 ZIPs and `SHA256SUMS`.
 
 ## Make your own
 
