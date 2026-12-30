@@ -83,7 +83,7 @@ class HouseholdHookTests(unittest.TestCase):
 class DefaultThemeTests(unittest.TestCase):
     def test_demo_default_theme(self):
         import theme_manager
-        self.assertEqual(theme_manager.DEFAULT_ID, SITE.get("default_theme") or "demo-coast")
+        self.assertEqual(theme_manager.DEFAULT_ID, theme_manager.default_id(SITE))
 
 
 class SuitePlaceTests(unittest.TestCase):

@@ -57,6 +57,44 @@ class WebpThemeTest(unittest.TestCase):
             with self.assertRaises(ValueError): tm.import_theme(pack(files))
         self.assertEqual(list(self.root.glob('webp-test')), [])
 
+    def test_notice_is_kept_and_checked(self):
+        files = self.required(); files['NOTICE.txt'] = b'AI-generated; free to use.\n'
+        m = tm.import_theme(pack(files))
+        self.assertEqual((self.root / m['id'] / 'NOTICE.txt').read_text(), 'AI-generated; free to use.\n')
+        for bad in (b'x' * 20000, b'bad\x00text', b'\xff\xfe'):
+            files = self.required(); files['NOTICE.txt'] = bad
+            with self.assertRaises(ValueError): tm.import_theme(pack(files, 'notice-bad'))
+
+    def test_installer_checks_sums_and_skips_installed(self):
+        import importlib.util, hashlib, contextlib
+        spec = importlib.util.spec_from_file_location('install_themes', Path(__file__).resolve().parents[1] / 'tools/install_themes.py')
+        tool = importlib.util.module_from_spec(spec); spec.loader.exec_module(tool)
+        d = self.root / 'dl'; d.mkdir(); z = d / 'paperhome-theme-webp-test.zip'; z.write_bytes(pack(self.required()))
+        (d / 'SHA256SUMS').write_text(f'{hashlib.sha256(z.read_bytes()).hexdigest()}  {z.name}\n')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out): tool.main([str(d)]); tool.main([str(d)]); tool.main(['--update', str(d)])
+        self.assertEqual(out.getvalue().split(), ['webp-test:', 'installed', 'webp-test:', 'already', 'installed', '(use', '--update', 'to', 'replace)', 'webp-test:', 'updated'])
+        self.assertEqual(len(list((self.root / '.archive').iterdir())), 1)
+        (d / 'SHA256SUMS').write_text('0' * 64 + f'  {z.name}\n')
+        with self.assertRaises(SystemExit): tool.main([str(d)])
+
+    def test_fills_tracked_placeholder_and_keeps_its_manifest_bytes(self):
+        d = self.root / 'webp-test'; d.mkdir()
+        tracked = b'{"id":"webp-test","name":"WebP Test","accent":"green","font":"serif"}'
+        (d / 'theme.json').write_bytes(tracked)
+        self.assertNotIn('webp-test', tm.registry())
+        tm.import_theme(pack(self.required()))
+        self.assertIn('webp-test', tm.registry())
+        self.assertEqual((d / 'theme.json').read_bytes(), tracked)
+        with self.assertRaises(ValueError): tm.import_theme(pack(self.required()))  # now really installed
+
+    def test_release_default_used_only_when_installed(self):
+        self.assertEqual(tm.default_id({}, self.root), 'demo-coast')
+        (self.root / 'vintage-california').mkdir(); (self.root / 'vintage-california/theme.json').write_text('{}')
+        self.assertEqual(tm.default_id({}, self.root), 'demo-coast')  # tracked manifest only, no artwork
+        (self.root / 'vintage-california/artwork').mkdir(); (self.root / 'vintage-california/artwork/sunny.webp').write_bytes(art('WEBP'))
+        self.assertEqual(tm.default_id({}, self.root), 'vintage-california')
+        self.assertEqual(tm.default_id({'default_theme': 'tidepool'}, self.root), 'tidepool')
 
 if __name__ == '__main__':
     unittest.main()

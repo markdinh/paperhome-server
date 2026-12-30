@@ -1,6 +1,6 @@
 # Handoff — PaperHome Server
 
-Last updated: 2026-12-29 by Claude Code, after merging server 2.5.0 into this codebase. It picks up from an OpenAI Codex session that hit its usage limit on 2026-12-28. Household-specific details (addresses, feeds, cutover values) are in the private `HANDOFF-private.md`, never here.
+Last updated: 2026-12-29 by Claude Code, during the 2.6.0 work. It picks up from an OpenAI Codex session that hit its usage limit on 2026-12-28. Household-specific details (addresses, feeds, cutover values) are in the private `HANDOFF-private.md`, never here.
 
 Legend: **[verified]** checked in this repo · **[reported]** from the Codex session or maintainer notes, not re-checked.
 
@@ -8,10 +8,10 @@ Legend: **[verified]** checked in this repo · **[reported]** from the Codex ses
 
 | Item | State |
 |---|---|
-| This checkout | Local branch `migration/unified-codebase`: handoff docs plus the 2.5.0 merge. Not pushed. [verified] |
-| Version in this branch | **2.5.0** [verified `VERSION`] |
-| Production | **This branch's code** (commit `49c8efa`) since the 2026-12-29 00:45 cutover, with household settings in config files. A rollback snapshot is on the server; details in the private notes. [verified] |
-| Push | Disabled locally (`file:///dev/null`) [verified] |
+| This checkout | Branch `migration/unified-codebase`; `main` on GitHub matches it up to `252701b`. Later commits are local until the maintainer approves a push. [verified] |
+| Version in this branch | **2.6.0** in progress (`VERSION`): hardening, Phase 4 fixes, fonts and WebP theme packs [verified] |
+| Production | 2.5.0 from this codebase since the 2026-12-29 cutover; the dining fix and later commits deploy with 2.6.0; both displays on the public client 0.4.19. Rollback details are in the private notes. [verified] |
+| Push | Disabled locally (`file:///dev/null`); pushes go to the GitHub URL explicitly, with maintainer approval [verified] |
 
 ## Done
 
@@ -27,13 +27,14 @@ Legend: **[verified]** checked in this repo · **[reported]** from the Codex ses
 - **2026-12-29 cutover Phase 1 [verified]:** staged on the production server next to the live app (live services and output untouched). With the production venv, 87 tests pass. Rendering the live code and this branch from the same data snapshot gave **pixel-identical** images on all four displays, after adding the optional `suite_place` setting (commit `49c8efa`) for a footer label the old template had hard-coded. A staging dashboard smoke test passed. Intended differences from the live app: `/docs` is off, and display images and diagnostics refuse non-display clients without an admin login.
 - **2026-12-29 cutover Phase 2 [verified]:** production switched to this code at 00:45 under the render lock, after a rollback snapshot. Services restarted cleanly. Health, settings auth, image access rules and the shop all checked out, and a full live render published all four images.
 
+- **2026-12-29 after cutover [verified]:** Phase 3 checks passed (sunrise wake, noon and sunset updates, daily photo, guest shop, settings login). Display images and diagnostics need a display IP or an admin login (`guest_network` empty). Public repos rescanned for private details; the dining heading now comes from config.
+- **2.6.0 work [verified, local]:** admin pages refuse framing; the package host sends CORS only to displays; feed fetches are size-capped and refuse cross-host redirects; pinned requirements; systemd hardening drop-in. Phase 4: guest images render only when a stay is active or a display uses a guest layout; weather older than 3 hours shows "Weather as of …"; the hourly photo search retries once a day. Fonts are in the repo; theme artwork ships as WebP release packs ([THEMES.md](THEMES.md)) with Vintage California as the new-install default. 117 tests pass.
+
 ## Next steps
 
-1. **Maintainer review** of the local commits on this branch.
-2. **Cutover Phase 3 verification**: hourly sync, display fetches at the next wakes, daily photo, settings login in a browser, guest shop link. Formerly: install the household config files and deploy the bundle (built from this branch) with a rollback snapshot, verify `/health`, settings, image delivery to both displays, both diagnostic paths and a full render.
-3. **Publish** (push, README and repo description, release notes). Maintainer approval only.
-4. **Full security and privacy audit:** settings auth, display image access, guest shopping access and expiry, Git history, packaged artifacts and artwork metadata.
-5. **Phase 4 rendering efficiency** (after cutover): log render duration, peak memory and trigger; show stale-data warnings; separate sync from rendering; drop hourly renders in favor of about 3 editions a day; reuse the noon render on the Samsung maintenance wake; render guest images only when needed; HA monitoring sensors.
+1. **Release 2.6.0** (maintainer approval for each step): rollback snapshot, deploy, check renders under the systemd hardening drop-in, push, then a GitHub release with the nine theme packs and `SHA256SUMS` attached.
+2. Watch the first days of 2.6.0: guest renders skipped when idle, stale-weather label, render metrics.
+3. Remove the staged display rollback and old panel backup on the server after a few clean days.
 
 ## Deferred
 
@@ -41,14 +42,11 @@ Legend: **[verified]** checked in this repo · **[reported]** from the Codex ses
 
 ## Known issues
 
-- [reported] Intermittent weather sync failures (Dec 25–27). The cached fallback works, but staleness isn't prominent.
-- [reported] The Samsung midday maintenance wake is classified as manual by the client, which can trigger an extra render.
-- [reported] Guest images are re-rendered on every manual wake even when no panel shows them.
+- [reported] The Samsung midday maintenance wake counts as a manual wake on the client, which can cause one extra render. Left as is by design.
 - [verified] `deploy/` assumes `/opt/paperhome`, `paperhome` accounts and systemd. Review before use elsewhere.
-- [verified] Font binaries and theme artwork aren't in the repo. Renders fall back to Liberation fonts and the demo theme.
 
 ## Rollback
 
-- This work is on a local branch. `main` still equals `origin/main`.
-- The private originals are untouched, and verified snapshots exist in the private workspace (`backups/20261228-2255`).
-- Production is unchanged by this work. Its 2.5.0 deploy has its own rollback snapshot [reported].
+- Each deploy takes a snapshot of the server's app folder first; the private notes record where and how to restore it.
+- The private originals are untouched and snapshotted in the private workspace.
+- The original PNG artwork is archived with checksums in the private workspace; WebP packs are rebuilt from it with `tools/build_theme_packs.py`.

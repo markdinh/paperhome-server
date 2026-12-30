@@ -9,7 +9,22 @@ from settings import load_settings
 
 ROOT = Path(__file__).resolve().parents[1] / 'themes'
 TZ = ZoneInfo(SITE["timezone"])
-DEFAULT_ID = SITE.get('default_theme') or 'demo-coast'
+ART_TYPES=('.webp','.png')  # release packs ship WebP; imported or older artwork may be PNG
+
+
+def art_file(directory,name):
+    for suffix in ART_TYPES:
+        path=directory/(name+suffix)
+        if path.is_file(): return path
+    return None
+
+
+RELEASE_DEFAULT = 'vintage-california'  # from the published theme packs (docs/THEMES.md)
+def default_id(site=SITE, root=ROOT):
+    """Configured theme, else Vintage California once its pack is installed, else the generated demo."""
+    installed=(root/RELEASE_DEFAULT/'theme.json').is_file() and art_file(root/RELEASE_DEFAULT/'artwork','sunny')
+    return site.get('default_theme') or (RELEASE_DEFAULT if installed else 'demo-coast')
+DEFAULT_ID = default_id()
 PALETTE = [(0,0,0),(255,255,255),(0,0,255),(0,128,0),(255,0,0),(255,255,0)]
 SCENES = ('sunny','foggy','rainy','night')
 ACCENTS = {'green':'#008000','blue':'#0000ff','black':'#000000'}
@@ -27,14 +42,11 @@ def manifest(data):
     if accent not in ACCENTS or font not in FONTS: raise ValueError('Unsupported accent or font')
     return dict(id=key,name=name,accent=accent,font=font)
 
-ART_TYPES=('.webp','.png')  # release packs ship WebP; imported or older artwork may be PNG
-
-
-def art_file(directory,name):
-    for suffix in ART_TYPES:
-        path=directory/(name+suffix)
-        if path.is_file(): return path
-    return None
+def placeholder(dest):
+    """A theme folder with only its tracked theme.json (artwork not installed yet)."""
+    return (dest.is_dir() and not dest.is_symlink() and (dest/'theme.json').is_file()
+            and {p.name for p in dest.iterdir()} <= {'theme.json','artwork'}
+            and not ((dest/'artwork').exists() and any((dest/'artwork').iterdir())))
 
 
 def registry():
@@ -164,27 +176,32 @@ def import_theme(blob, replace_id=None):
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
             files=[x for x in z.infolist() if not x.is_dir()]
             names=[x.filename for x in files]
-            art=[n for n in names if n!='theme.json']
+            art=[n for n in names if n not in ('theme.json','NOTICE.txt')]
             # Each artwork is artwork/<scene>.png or artwork/<scene>.webp, once.
             stems=[n[len('artwork/'):].rsplit('.',1)[0] for n in art]
             valid=all(n.startswith('artwork/') and n.count('/')==1 and n.endswith(ART_TYPES) for n in art)
             if (not valid or 'theme.json' not in names or len(names)!=len(set(names)) or len(stems)!=len(set(stems))
                     or not required.issubset(stems) or set(stems)-required-optional):
-                raise ValueError('ZIP must contain theme.json and required artwork (PNG or WebP) at the root; no other files')
+                raise ValueError('ZIP must contain theme.json, optional NOTICE.txt and required artwork (PNG or WebP); no other files')
             if sum(x.file_size for x in files)>48*1024*1024 or any(x.flag_bits&1 for x in files): raise ValueError('Oversized or encrypted ZIP')
             m=manifest(json.loads(z.read('theme.json')))
             ROOT.mkdir(parents=True,exist_ok=True)
             dest=ROOT/m['id']
             if replace_id is None:
-                if dest.exists() or dest.is_symlink(): raise ValueError('Theme ID already installed; use Update on its card')
+                if (dest.exists() or dest.is_symlink()) and not placeholder(dest): raise ValueError('Theme ID already installed; use Update on its card')
             elif m['id']!=replace_id or replace_id not in registry():
                 raise ValueError('ZIP theme ID must match the installed theme being updated')
             stage=Path(tempfile.mkdtemp(prefix='.import-',dir=ROOT))
             try:
                 (stage/'artwork').mkdir(); (stage/'theme.json').write_text(json.dumps(m))
+                if 'NOTICE.txt' in names:
+                    notice=z.read('NOTICE.txt')
+                    if len(notice)>16384: raise ValueError('NOTICE.txt exceeds 16 KiB')
+                    text=notice.decode('utf-8')
+                    if any(ord(c)<32 and c not in '\n\r\t' for c in text): raise ValueError('NOTICE.txt must be plain text')
+                    (stage/'NOTICE.txt').write_text(text)
                 pal=Image.new('P',(1,1)); pal.putpalette([c for rgb in PALETTE for c in rgb]+[0]*(768-18))
-                for name in names:
-                    if name=='theme.json': continue
+                for name in art:
                     data=z.read(name)
                     with Image.open(io.BytesIO(data)) as im:
                         kind='WEBP' if name.endswith('.webp') else 'PNG'
@@ -198,6 +215,12 @@ def import_theme(blob, replace_id=None):
                 previous=None
                 if replace_id is not None:
                     previous=archive_theme(replace_id,'updated')
+                if replace_id is None and placeholder(dest):
+                    kept=(dest/'theme.json').read_bytes()
+                    try:
+                        if manifest(json.loads(kept))==m: (stage/'theme.json').write_bytes(kept)  # leave the tracked file unchanged
+                    except ValueError: pass
+                    shutil.rmtree(dest)
                 try:
                     stage.rename(dest)
                 except OSError:

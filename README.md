@@ -2,7 +2,7 @@
 
 A self-hosted dashboard renderer and backend for Samsung E-Paper displays, built with FastAPI, Jinja2, Playwright/Chromium and Pillow. Companion app: [PaperHome](https://github.com/markdinh/paperhome).
 
-**Server 2.5.0** ([release notes](https://github.com/markdinh/paperhome-server/releases/tag/v2.5.0)). This repository is the single codebase for both the public demo and the maintainer's own installation, which runs this exact code in daily use on two displays. Household settings live outside the repository (see *Configuration*). Pairs with PaperHome client 0.4.19. Private data, original artwork binaries, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
+**Server 2.5.0** ([release notes](https://github.com/markdinh/paperhome-server/releases/tag/v2.5.0)). This repository is the single codebase for both the public demo and the maintainer's own installation, which runs this exact code in daily use on two displays. Household settings live outside the repository (see *Configuration*). Pairs with PaperHome client 0.4.19. Private data, credentials, logs and deployment archives are not included. The demo generates neutral artwork and fictional dashboard data locally. It is independent of Samsung.
 
 ## Features
 
@@ -29,7 +29,7 @@ python tools/sync.py
 python -m uvicorn --app-dir app server:app --host 127.0.0.1 --port 8080 --no-access-log --no-proxy-headers
 ```
 
-The setup script creates fresh local data, a random admin password, a neutral artwork pack and placeholder guest/shopping images. It does not overwrite an existing file. Read the password **locally** from `data/private/admin-password`; sign in as `admin` at `http://127.0.0.1:8080/` and open `/settings/` for configuration. The dashboard preview contains sample values labeled Demo household. Setup, rendering, and the server do not require real integration credentials. The supplied demo data is static; edit `data/dashboard.json` to change it.
+The setup script creates fresh local data, a random admin password, a neutral artwork pack and placeholder guest/shopping images. It does not overwrite an existing file. For the real artwork, install the release theme packs afterwards ([docs/THEMES.md](docs/THEMES.md)). Read the password **locally** from `data/private/admin-password`; sign in as `admin` at `http://127.0.0.1:8080/` and open `/settings/` for configuration. The dashboard preview contains sample values labeled Demo household. Setup, rendering, and the server do not require real integration credentials. The supplied demo data is static; edit `data/dashboard.json` to change it.
 
 Set `demo_mode` to false, replace the fictional location, clear example weather/list/events and configure your integrations before using live data. In particular, the example weather values are not a forecast and should never be treated as up-to-date weather.
 
@@ -50,7 +50,7 @@ Site settings are read from, highest priority first: `PAPERHOME_*` environment v
 | `tides` | Optional NOAA tide panel: `{"station": "...", "title": "...", "name": "...", "area": "...", "link": "https://..."}`. Omitted when absent. |
 | `admin_password_file`, `shop_access`, `shop_db` | Optional paths to the settings password, the guest shop access file and the shop database. Defaults live under `data/private/`; the env vars `PAPERHOME_ADMIN_PASSWORD_FILE`, `SHOP_ACCESS` and `SHOP_DB` win when set. The shop service reads `shop_access` and `shop_db` from its own `public.local.json`. |
 | `wikimedia_user_agent` | Contact User-Agent for the daily photo fetch (or env `PAPERHOME_WIKIMEDIA_USER_AGENT`); the fetch refuses to run without one. |
-| `default_theme` | Theme used when no saved theme preference applies. Defaults to `demo-coast`. |
+| `default_theme` | Theme used when no saved theme preference applies. Defaults to `vintage-california` when that pack is installed, else `demo-coast` (see [docs/THEMES.md](docs/THEMES.md)). |
 | `suite_place` | Footer label on the guest suite screens. Defaults to `location`. |
 
 Optional files in `data/private/`: `favorites.json` (edited in Settings), `dining-extra.json` (extra static dining rows) and `dining_source.py` (a module with `nearby()` returning extra rows, run at most daily). Only install code you trust there.
@@ -68,8 +68,9 @@ Optional files in `data/private/`: `favorites.json` (edited in Settings), `dinin
 | `shopping/` | Optional separate, stay-scoped guest list application |
 | `tools/setup.py` | Non-destructive local demo initialization |
 | `tools/sync.py` | HA/calendar sync and render with shared lock |
+| `tools/install_themes.py`, `tools/build_theme_packs.py` | Install the release theme packs; rebuild them from PNG sources |
 
-The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. Use the theme importer in Settings to add artwork. A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `botanical` as PNG or WebP, plus optional scenes and decorations.
+The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. Nine AI-generated artwork packs, free to use, are published with each release; install them with `tools/install_themes.py` or the theme importer in Settings ([docs/THEMES.md](docs/THEMES.md)). A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `botanical` as PNG or WebP, plus optional scenes and decorations.
 
 ## Connect optional integrations
 
@@ -104,6 +105,6 @@ PYTHONPATH=app python -m unittest discover -s tests -v
 python tools/sync.py
 ```
 
-Use a new demo directory (after `tools/setup.py`) for validation, not a production installation. The tests cover access control, configuration, diagnostics, manual refresh, monitor statistics, guest and shopping flows, scheduling and template parsing; Full rendering requires Chromium and the dependencies above. Actual Tizen firmware, hardware power management, OAuth, Home Assistant, live feeds, and the guest shopping deployment require separate integration testing. `deploy/` contains example systemd units, cron entries, logrotate policy and install helpers for an installation under `/opt/paperhome`; review paths, accounts and addresses before using them. Existing artwork packs are not redistributed.
+Use a new demo directory (after `tools/setup.py`) for validation, not a production installation. The tests cover access control, configuration, diagnostics, manual refresh, monitor statistics, guest and shopping flows, scheduling and template parsing; Full rendering requires Chromium and the dependencies above. Actual Tizen firmware, hardware power management, OAuth, Home Assistant, live feeds, and the guest shopping deployment require separate integration testing. `deploy/` contains example systemd units, cron entries, logrotate policy and install helpers for an installation under `/opt/paperhome`; review paths, accounts and addresses before using them.
 
-MIT license. Third-party SDKs, fonts, services and artwork retain their respective license terms.
+MIT license. The fonts keep their SIL Open Font License; the theme artwork packs are free to use (see `NOTICE.txt` in each). Third-party SDKs and services retain their own terms.

@@ -16,6 +16,7 @@
 *.wgt
 # Locally installed or generated theme artwork (installed from release packs; see docs/THEMES.md)
 /themes/*/artwork/
+/themes/*/NOTICE.txt
 /themes/.archive/
 /assets/themes/
 /shopping/icon-*.png
