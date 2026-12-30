@@ -59,7 +59,7 @@ async def save(request:Request,_=Depends(authenticate)):
 def art(theme:str,scene:str,_=Depends(authenticate)):
     try: p=asset_path(theme,scene)
     except ValueError: raise HTTPException(404,'Artwork unavailable')
-    return FileResponse(p,media_type='image/png',headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+    return FileResponse(p,media_type='image/webp' if p.suffix=='.webp' else 'image/png',headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
 
 async def read_zip(request):
     data=bytearray()

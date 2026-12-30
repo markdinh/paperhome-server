@@ -14,12 +14,10 @@
 *.p12
 *.pfx
 *.wgt
-# Locally installed or generated images and fonts; review separately before sharing
+# Locally installed or generated theme artwork (installed from release packs; see docs/THEMES.md)
 /themes/*/artwork/
 /themes/.archive/
 /assets/themes/
-/assets/fonts/*.ttf
-/assets/fonts/*.otf
 /shopping/icon-*.png
 # Caches and backups
 __pycache__/

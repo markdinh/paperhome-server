@@ -69,7 +69,7 @@ Optional files in `data/private/`: `favorites.json` (edited in Settings), `dinin
 | `tools/setup.py` | Non-destructive local demo initialization |
 | `tools/sync.py` | HA/calendar sync and render with shared lock |
 
-The original full artwork packs and font binaries were not in the review archive and are not redistributed. Use the theme importer in Settings to add artwork you own or have redistribution rights to. A theme ZIP contains `theme.json` and `artwork/sunny.png`, `foggy.png`, `rainy.png`, `botanical.png`, plus optional scenes and decorations. The renderer supports locally supplied font files in `assets/fonts`; when absent it tries the OS Liberation font files. Font layout and appearance can differ from the original. Original font license notices are retained for reference; obtain fonts from their authorized sources.
+The seven fonts in `assets/fonts` (Allura, Atkinson Hyperlegible Next, Bitter, Inter, Manrope, Source Sans 3, Source Serif 4) are included under the SIL Open Font License 1.1; each has its license beside it. Use the theme importer in Settings to add artwork. A theme ZIP contains `theme.json` and `artwork/sunny`, `foggy`, `rainy` and `botanical` as PNG or WebP, plus optional scenes and decorations.
 
 ## Connect optional integrations
 
@@ -104,6 +104,6 @@ PYTHONPATH=app python -m unittest discover -s tests -v
 python tools/sync.py
 ```
 
-Use a new demo directory (after `tools/setup.py`) for validation, not a production installation. The tests cover access control, configuration, diagnostics, manual refresh, monitor statistics, guest and shopping flows, scheduling and template parsing; the font test is skipped unless font binaries are installed locally. Full rendering requires Chromium and the dependencies above. Actual Tizen firmware, hardware power management, OAuth, Home Assistant, live feeds, and the guest shopping deployment require separate integration testing. `deploy/` contains example systemd units, cron entries, logrotate policy and install helpers for an installation under `/opt/paperhome`; review paths, accounts and addresses before using them. Existing artwork packs are not redistributed.
+Use a new demo directory (after `tools/setup.py`) for validation, not a production installation. The tests cover access control, configuration, diagnostics, manual refresh, monitor statistics, guest and shopping flows, scheduling and template parsing; Full rendering requires Chromium and the dependencies above. Actual Tizen firmware, hardware power management, OAuth, Home Assistant, live feeds, and the guest shopping deployment require separate integration testing. `deploy/` contains example systemd units, cron entries, logrotate policy and install helpers for an installation under `/opt/paperhome`; review paths, accounts and addresses before using them. Existing artwork packs are not redistributed.
 
 MIT license. Third-party SDKs, fonts, services and artwork retain their respective license terms.
