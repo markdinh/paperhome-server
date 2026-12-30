@@ -77,6 +77,30 @@ async def save_guest(request: Request, _=Depends(authenticate)):
     return config
 
 
+FEED_LIMIT = 2_000_000
+
+
+def fetch_feed(url, limit=FEED_LIMIT, hops=3):
+    """Fetch a feed: at most ``limit`` bytes, redirects only within the same host."""
+    start = httpx.URL(url)
+    with httpx.Client(timeout=5, follow_redirects=False) as client:
+        for _ in range(hops + 1):
+            with client.stream("GET", url) as response:
+                if response.is_redirect:
+                    url = response.next_request.url if response.next_request else None
+                    if url is None or url.host != start.host or url.scheme not in ("https", start.scheme):
+                        raise httpx.HTTPError("Feed redirected to another host")
+                    continue
+                response.raise_for_status()
+                body = bytearray()
+                for chunk in response.iter_bytes():
+                    body += chunk
+                    if len(body) > limit:
+                        raise httpx.HTTPError("Feed too large")
+                return bytes(body)
+    raise httpx.HTTPError("Too many feed redirects")
+
+
 def headlines(source, now):
     path = PRIVATE / (source.replace(" ", "-") + ".json")
     try:
@@ -87,10 +111,8 @@ def headlines(source, now):
     if 0 <= age < 1800 and cached.get("limit") == 5:
         return cached["items"]
     try:
-        response = httpx.get(FEEDS[source], timeout=5, follow_redirects=True)
-        response.raise_for_status()
         items = []
-        for item in ET.fromstring(response.content).iter("item"):
+        for item in ET.fromstring(fetch_feed(FEEDS[source])).iter("item"):
             title = " ".join((item.findtext("title") or "").split())
             try:
                 published = parsedate_to_datetime(item.findtext("pubDate") or "")
@@ -105,7 +127,7 @@ def headlines(source, now):
         if items:
             path.write_text(json.dumps(dict(time=now.timestamp(), items=items, limit=5)))
             return items
-    except (httpx.HTTPError, ET.ParseError, OSError):
+    except (httpx.HTTPError, httpx.InvalidURL, ET.ParseError, OSError):
         pass
     return cached["items"] if 0 <= age < 21600 else []
 

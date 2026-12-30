@@ -19,7 +19,7 @@ python -m uvicorn --app-dir app server:app --host 127.0.0.1 --port 8080 --no-acc
 
 The admin password is in `data/private/admin-password`. Sign in as `admin` at `http://127.0.0.1:8080/`.
 
-`requirements.txt` holds loose top-level pins. `docs/production-dependencies.txt` is the frozen production set [reported].
+`requirements.txt` pins the top-level packages to the versions running in production. `docs/production-dependencies.txt` is the full frozen production set [verified 2026-12-29 against `pip freeze` on the server].
 
 ## 2. Tests
 

@@ -1,9 +1,11 @@
-fastapi
-uvicorn
-httpx
-Jinja2
-Pillow
-playwright
-astral
-qrcode
-pydantic>=2
+# Pinned to the versions running in production (full lock: docs/production-dependencies.txt).
+# Update deliberately: bump here, run the tests and a render, then refresh the lock file.
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0
+Jinja2==3.1.6
+Pillow==13.0.0
+playwright==1.65.3
+astral==3.2
+qrcode==8.2
+pydantic==2.14.4

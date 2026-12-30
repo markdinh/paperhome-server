@@ -16,6 +16,20 @@ from fastapi import Request
 
 app = FastAPI(title="PaperHome", docs_url=None, redoc_url=None, openapi_url=None)
 
+
+@app.middleware("http")
+async def frame_protection(request: Request, call_next):
+    """No PaperHome page may be shown inside another site's frame (clickjacking)."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    policy = response.headers.get("Content-Security-Policy")
+    if policy is None:
+        response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
+    elif "frame-ancestors" not in policy:
+        response.headers["Content-Security-Policy"] = policy.rstrip("; ") + "; frame-ancestors 'none'"
+    return response
+
 optional_basic = HTTPBasic(auto_error=False)
 
 def display_access(request: Request, credentials: HTTPBasicCredentials | None = Depends(optional_basic)):

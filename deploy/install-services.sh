@@ -24,6 +24,9 @@ install -m 644 paperhome.logrotate /etc/logrotate.d/paperhome
 install -m 644 paperhome-layout-review /etc/cron.d/paperhome-layout-review
 install -m 644 paperhome-reliability /etc/cron.d/paperhome-reliability
 install -D -m 644 efficiency.conf /etc/systemd/system/paperhome-sync.service.d/efficiency.conf
+for unit in paperhome paperhome-sync paperhome-guest-refresh; do
+    install -D -m 644 hardening.conf "/etc/systemd/system/$unit.service.d/hardening.conf"
+done
 systemctl daemon-reload
 systemd-analyze verify paperhome-tizen.service "${units[@]}" paperhome.service paperhome-sync.service
 systemctl enable paperhome-tizen.service "${units[@]}"

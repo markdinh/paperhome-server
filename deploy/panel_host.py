@@ -25,7 +25,10 @@ def events(body):
 
 class Panel(SimpleHTTPRequestHandler):
     def end_headers(self):
-        self.send_header('Access-Control-Allow-Origin','*')
+        # Only the configured displays need cross-origin access (their app is a
+        # packaged web page). Everyone else gets no CORS grant.
+        if self.client_address[0] in self.config():
+            self.send_header('Access-Control-Allow-Origin','*')
         self.send_header('Cache-Control','no-store')
         super().end_headers()
 
